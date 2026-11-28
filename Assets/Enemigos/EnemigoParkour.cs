@@ -1,99 +1,98 @@
 using UnityEngine;
 
-// Enemigo que va y viene sobre una plataforma del parkour.
-// No usa gravedad: se mueve entre dos puntos. El jugador tiene que saltarlo o esquivarlo.
-public class EnemigoParkour : Enemigo
+// Virus que va y viene sobre una plataforma del parkour, entre el puntoA y el puntoB.
+// El jugador lo tiene que saltar o esquivar.
+public class EnemigoParkour : MonoBehaviour
 {
-    [Header("Recorrido")]
-    [Tooltip("Punto A del recorrido. Si lo crea el GeneradorDeCuadra, se configura solo.")]
     public Transform puntoA;
-    [Tooltip("Punto B del recorrido. Si lo crea el GeneradorDeCuadra, se configura solo.")]
     public Transform puntoB;
-
-    [Header("Movimiento")]
     public float velocidad = 3f;
     public float velocidadGiro = 12f;
-    [Tooltip("Segundos que se queda quieto en cada punta de la plataforma.")]
-    public float pausaEnPuntas = 0.6f;
+    public float pausaEnPuntas = 0.6f;   // segundos que se queda quieto en cada punta
+    public float margenAtrapar = 0.3f;
+    public Color color = new Color(0.1f, 0.8f, 0.9f);
 
-    [Header("Color")]
-    public Color color = new Color(0.1f, 0.8f, 0.9f, 1f);
-
-    private Vector3 posicionA;
-    private Vector3 posicionB;
-    private bool recorridoConfigurado;
     private bool yendoHaciaB = true;
-    private float timerPausa;
+    private float tiempoDePausa = 0f;
 
-    protected override void Start()
+    private Collider miCollider;
+    private Transform jugador;
+    private CharacterController jugadorCC;
+
+    void Start()
     {
-        base.Start();
-        CambiarColor(color);
+        miCollider = GetComponent<Collider>();
+        // Trigger = no empuja al jugador, solo lo detecta
+        miCollider.isTrigger = true;
 
-        // El collider es trigger para que no empuje al jugador fuera de la plataforma: lo atrapa por contacto
-        if (miCollider != null) miCollider.isTrigger = true;
-
-        if (!recorridoConfigurado)
+        ModeloEnemigo modelo = GetComponent<ModeloEnemigo>();
+        if (modelo != null)
         {
-            if (puntoA != null && puntoB != null)
-            {
-                posicionA = puntoA.position;
-                posicionB = puntoB.position;
-                recorridoConfigurado = true;
-            }
-            else
-            {
-                Debug.LogWarning("El enemigo " + name + " no tiene puntoA y puntoB asignados.");
-            }
+            modelo.PintarCuerpo(color);
         }
-    }
 
-    public void ConfigurarRecorrido(Vector3 a, Vector3 b)
-    {
-        posicionA = a;
-        posicionB = b;
-        recorridoConfigurado = true;
-        yendoHaciaB = true;
+        GameObject objetoJugador = GameObject.FindGameObjectWithTag("Player");
+        if (objetoJugador != null)
+        {
+            jugador = objetoJugador.transform;
+            jugadorCC = objetoJugador.GetComponent<CharacterController>();
+        }
     }
 
     void Update()
     {
-        if (recorridoConfigurado)
+        if (tiempoDePausa > 0f)
         {
-            if (timerPausa > 0)
+            // Esta quieto en una punta
+            tiempoDePausa = tiempoDePausa - Time.deltaTime;
+        }
+        else
+        {
+            Vector3 destino = puntoA.position;
+            if (yendoHaciaB)
             {
-                timerPausa -= Time.deltaTime;
+                destino = puntoB.position;
             }
-            else
-            {
-                Vector3 destino = yendoHaciaB ? posicionB : posicionA;
-                MirarHacia(destino - transform.position, velocidadGiro);
-                transform.position = Vector3.MoveTowards(transform.position, destino, velocidad * Time.deltaTime);
 
-                if (Vector3.Distance(transform.position, destino) < 0.05f)
-                {
-                    yendoHaciaB = !yendoHaciaB;
-                    timerPausa = pausaEnPuntas;
-                }
+            // Mira hacia donde va y avanza
+            Vector3 direccion = destino - transform.position;
+            direccion.y = 0f;
+            if (direccion.magnitude > 0.01f)
+            {
+                Quaternion giro = Quaternion.LookRotation(direccion);
+                transform.rotation = Quaternion.Slerp(transform.rotation, giro, Time.deltaTime * velocidadGiro);
+            }
+            transform.position = Vector3.MoveTowards(transform.position, destino, velocidad * Time.deltaTime);
+
+            // Llego a la punta: se da vuelta y espera un poquito
+            if (Vector3.Distance(transform.position, destino) < 0.05f)
+            {
+                yendoHaciaB = !yendoHaciaB;
+                tiempoDePausa = pausaEnPuntas;
             }
         }
 
         if (TocaAlJugador())
         {
-            AtraparJugador();
+            ReaparecerJugador reaparecer = jugador.GetComponent<ReaparecerJugador>();
+            reaparecer.Reaparecer();
         }
     }
 
-    void OnDrawGizmos()
+    bool TocaAlJugador()
     {
-        Gizmos.color = color;
-        if (Application.isPlaying && recorridoConfigurado)
+        if (jugador == null)
         {
-            Gizmos.DrawLine(posicionA, posicionB);
+            return false;
         }
-        else if (puntoA != null && puntoB != null)
+        ReaparecerJugador reaparecer = jugador.GetComponent<ReaparecerJugador>();
+        if (reaparecer == null || reaparecer.EstaInvulnerable())
         {
-            Gizmos.DrawLine(puntoA.position, puntoB.position);
+            return false;
         }
+        // Agrando un poquito la caja del enemigo y me fijo si choca con la del jugador
+        Bounds misBordes = miCollider.bounds;
+        misBordes.Expand(margenAtrapar * 2f);
+        return misBordes.Intersects(jugadorCC.bounds);
     }
 }

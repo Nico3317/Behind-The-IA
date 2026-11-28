@@ -1,91 +1,91 @@
 using UnityEngine;
 
-// Opciones del juego guardadas en PlayerPrefs (se mantienen entre partidas)
+// Opciones del juego (volumen, sensibilidad, calidad y pantalla completa).
+// Se guardan con PlayerPrefs, asi se mantienen aunque cierres el juego.
 public static class Opciones
 {
-    const string ClaveVolumen = "opciones_volumen";
-    const string ClaveSensibilidad = "opciones_sensibilidad";
-    const string ClaveCalidad = "opciones_calidad";
-    const string ClavePantallaCompleta = "opciones_pantalla_completa";
-
-    // 0 a 1
-    public static float Volumen
+    // Volumen de 0 a 1
+    public static float Volumen()
     {
-        get { return PlayerPrefs.GetFloat(ClaveVolumen, 0.8f); }
-        set { PlayerPrefs.SetFloat(ClaveVolumen, Mathf.Clamp01(value)); }
+        return PlayerPrefs.GetFloat("opciones_volumen", 0.8f);
     }
 
-    // Multiplicador de la sensibilidad de la camara (0.2 a 2)
-    public static float Sensibilidad
+    // Sensibilidad de la camara: 0.5, 1, 1.5 o 2 (1 es la normal)
+    public static float Sensibilidad()
     {
-        get { return PlayerPrefs.GetFloat(ClaveSensibilidad, 1f); }
-        set { PlayerPrefs.SetFloat(ClaveSensibilidad, Mathf.Clamp(value, 0.2f, 2f)); }
+        return PlayerPrefs.GetFloat("opciones_sensibilidad", 1f);
     }
 
-    public static int Calidad
+    public static int Calidad()
     {
-        get { return Mathf.Clamp(PlayerPrefs.GetInt(ClaveCalidad, QualitySettings.GetQualityLevel()), 0, QualitySettings.names.Length - 1); }
-        set { PlayerPrefs.SetInt(ClaveCalidad, Mathf.Clamp(value, 0, QualitySettings.names.Length - 1)); }
+        int calidad = PlayerPrefs.GetInt("opciones_calidad", QualitySettings.GetQualityLevel());
+        if (calidad >= QualitySettings.names.Length)
+        {
+            calidad = 0;
+        }
+        return calidad;
     }
 
-    public static bool PantallaCompleta
+    public static bool PantallaCompleta()
     {
-        get { return PlayerPrefs.GetInt(ClavePantallaCompleta, Screen.fullScreen ? 1 : 0) == 1; }
-        set { PlayerPrefs.SetInt(ClavePantallaCompleta, value ? 1 : 0); }
+        return PlayerPrefs.GetInt("opciones_pantalla_completa", 1) == 1;
     }
 
-    public static string NombreCalidad()
+    // ---------- Cambiar cada opcion (cada clic pasa al valor siguiente) ----------
+
+    public static void SubirVolumen()
     {
-        string[] nombres = QualitySettings.names;
-        if (nombres.Length == 0) return "-";
-        return nombres[Calidad];
+        float volumen = Volumen() + 0.2f;
+        if (volumen > 1.01f)
+        {
+            volumen = 0f;   // despues del maximo vuelve a 0
+        }
+        PlayerPrefs.SetFloat("opciones_volumen", volumen);
+        Aplicar();
     }
 
-    // Aplica todas las opciones guardadas
+    public static void SubirSensibilidad()
+    {
+        float sensibilidad = Sensibilidad() + 0.5f;
+        if (sensibilidad > 2.01f)
+        {
+            sensibilidad = 0.5f;
+        }
+        PlayerPrefs.SetFloat("opciones_sensibilidad", sensibilidad);
+    }
+
+    public static void SiguienteCalidad()
+    {
+        int calidad = Calidad() + 1;
+        if (calidad >= QualitySettings.names.Length)
+        {
+            calidad = 0;
+        }
+        PlayerPrefs.SetInt("opciones_calidad", calidad);
+        Aplicar();
+    }
+
+    public static void CambiarPantallaCompleta()
+    {
+        if (PantallaCompleta())
+        {
+            PlayerPrefs.SetInt("opciones_pantalla_completa", 0);
+        }
+        else
+        {
+            PlayerPrefs.SetInt("opciones_pantalla_completa", 1);
+        }
+        Aplicar();
+    }
+
+    // Pone en el juego las opciones guardadas. La sensibilidad la lee la camara sola (camara.cs)
     public static void Aplicar()
     {
-        AudioListener.volume = Volumen;
-
-        if (QualitySettings.names.Length > 0 && QualitySettings.GetQualityLevel() != Calidad)
+        AudioListener.volume = Volumen();
+        if (QualitySettings.GetQualityLevel() != Calidad())
         {
-            QualitySettings.SetQualityLevel(Calidad, true);
+            QualitySettings.SetQualityLevel(Calidad());
         }
-
-        if (Screen.fullScreen != PantallaCompleta)
-        {
-            Screen.fullScreen = PantallaCompleta;
-        }
-
-        AplicarSensibilidad();
-    }
-
-    // La camara guarda su sensibilidad original y se le aplica el multiplicador
-    private static Vector2 sensibilidadMouseBase = new Vector2(-1, -1);
-    private static Vector2 sensibilidadJoystickBase;
-
-    public static void AplicarSensibilidad()
-    {
-        Camara camara = Object.FindFirstObjectByType<Camara>();
-        if (camara == null) return;
-
-        if (sensibilidadMouseBase.x < 0)
-        {
-            sensibilidadMouseBase = camara.mouseSensitivity;
-            sensibilidadJoystickBase = camara.joystickSensitivity;
-        }
-
-        camara.mouseSensitivity = sensibilidadMouseBase * Sensibilidad;
-        camara.joystickSensitivity = sensibilidadJoystickBase * Sensibilidad;
-    }
-
-    // Se llama al cambiar de escena: la camara nueva tiene su propia sensibilidad base
-    public static void OlvidarCamara()
-    {
-        sensibilidadMouseBase = new Vector2(-1, -1);
-    }
-
-    public static void GuardarEnDisco()
-    {
-        PlayerPrefs.Save();
+        Screen.fullScreen = PantallaCompleta();
     }
 }

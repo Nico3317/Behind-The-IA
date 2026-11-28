@@ -1,39 +1,54 @@
-using System.Collections;
 using UnityEngine;
 
+// Plataforma que desaparece un ratito despues de que el jugador la pisa, y despues vuelve.
 public class DesaparecerObjeto : MonoBehaviour
 {
-    [Header("timers")]
-    [Tooltip("delay")]
-    public float delayAntesDeDesaparecer = 0.5f;
+    public float delayAntesDeDesaparecer = 0.5f;  // segundos hasta que desaparece
+    public float tiempoDesaparecido = 2f;         // segundos que queda desaparecida
 
-    [Tooltip("segs desaparecido")]
-    public float tiempoDesaparecido = 2f;
+    private Renderer dibujo;
+    private Collider choque;
+    private bool pisada = false;
+    private float contador = 0f;
 
-    private Renderer render;
-    private Collider col;
-
-    private void Awake()
+    void Awake()
     {
-        render = GetComponent<Renderer>();
-        col = GetComponent<Collider>();
+        dibujo = GetComponent<Renderer>();
+        choque = GetComponent<Collider>();
     }
 
+    // La llama DetectarColision cuando el jugador la pisa
     public void Desaparecer()
     {
-        StartCoroutine(DesaparecerYReaparecer());
+        if (pisada == false)
+        {
+            pisada = true;
+            contador = 0f;
+        }
     }
 
-    private IEnumerator DesaparecerYReaparecer()
+    void Update()
     {
-        yield return new WaitForSeconds(delayAntesDeDesaparecer);
+        if (pisada == false)
+        {
+            return;
+        }
 
-        render.enabled = false;
-        col.enabled = false;
+        contador = contador + Time.deltaTime;
 
-        yield return new WaitForSeconds(tiempoDesaparecido);
+        if (contador > delayAntesDeDesaparecer)
+        {
+            // Desaparece
+            dibujo.enabled = false;
+            choque.enabled = false;
+        }
 
-        render.enabled = true;
-        col.enabled = true;
+        if (contador > delayAntesDeDesaparecer + tiempoDesaparecido)
+        {
+            // Vuelve a aparecer
+            dibujo.enabled = true;
+            choque.enabled = true;
+            pisada = false;
+        }
     }
 }

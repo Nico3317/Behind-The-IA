@@ -1,40 +1,39 @@
 using UnityEngine;
 
+// Portal: cuando el jugador lo toca, lo lleva al punto Target.
+// Si es el portal que sube al 2do piso y el jugador tiene las 3 llaves, gano el juego.
 public class Tp : MonoBehaviour
 {
     public Transform Target;
     public GameObject ThePlayer;
 
-    private CharacterController characterController;
-
     void Start()
     {
-        // Los edificios se crean desde un prefab y no pueden tener al jugador asignado: lo busco por tag
-        if (ThePlayer == null) ThePlayer = GameObject.FindGameObjectWithTag("Player");
-
-        if (ThePlayer != null)
+        // Si nadie le asigno el jugador, lo busco por su tag
+        if (ThePlayer == null)
         {
-            characterController = ThePlayer.GetComponent<CharacterController>();
-            if (characterController == null)
-            {
-                Debug.LogError("ThePlayer no tiene un CharacterController adjunto.");
-            }
+            ThePlayer = GameObject.FindGameObjectWithTag("Player");
         }
-        else
-        {
-            Debug.LogError("Asigna el GameObject del jugador a ThePlayer en el Inspector.");
-        }
-
     }
 
-    private void OnTriggerEnter(Collider other)
+    void OnTriggerEnter(Collider otro)
     {
-
-        if (other.CompareTag("Player") && characterController != null)
+        if (otro.CompareTag("Player") == false || ThePlayer == null)
         {
-            characterController.enabled = false;
-            ThePlayer.transform.position = Target.transform.position;
-            characterController.enabled = true;
+            return;
+        }
+
+        // Para mover un CharacterController hay que apagarlo, moverlo y prenderlo
+        CharacterController control = ThePlayer.GetComponent<CharacterController>();
+        control.enabled = false;
+        ThePlayer.transform.position = Target.position;
+        control.enabled = true;
+
+        // ¿Este portal sube? (el destino esta mas alto que el portal)
+        bool subeDePiso = Target.position.y > transform.position.y;
+        if (subeDePiso && SistemaInventario.Instance != null && SistemaInventario.Instance.Cantidad() >= 3)
+        {
+            PantallaFinal.Mostrar();
         }
     }
 }

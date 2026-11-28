@@ -1,163 +1,137 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// HUD del juego: llaves conseguidas, a que distancia esta cada una, objetivo actual y aviso de la tecla E.
+// Lo que se ve arriba en el juego: las 3 llaves, a cuantos metros esta cada una,
+// el objetivo y el aviso "Presiona E" cuando estas al lado de una llave.
 public class HudLlaves : MonoBehaviour
 {
-    [Header("Llaves (en el mismo orden que los colores)")]
-    public DataItemInventario[] llaves;
-    public Color[] colores;
-    [Tooltip("Puerta del edificio final, para mostrar la distancia cuando ya estan las tres llaves.")]
-    public Transform puertaFinal;
+    public DataItemInventario[] llaves;   // las 3 llaves
+    public Color[] colores;               // un color por llave
+    public Transform puertaFinal;         // la puerta del edificio final
 
     private Transform jugador;
-    private RecogerRecompensa[] objetos;
-    private Image[] iconos;
+    private RecogerRecompensa[] llavesDelMapa;
+
+    // Partes de la pantalla
     private Image[] marcos;
-    private Text[] estados;
+    private Image[] iconos;
+    private Text[] distancias;
     private Text objetivo;
     private GameObject aviso;
-    private Text textoAviso;
-    private GameObject pantalla;
 
     void Start()
     {
-        GameObject obj = GameObject.FindGameObjectWithTag("Player");
-        if (obj != null) jugador = obj.transform;
-
-        // Busco en la escena el objeto de cada llave
-        RecogerRecompensa[] todos = FindObjectsByType<RecogerRecompensa>(FindObjectsSortMode.None);
-        objetos = new RecogerRecompensa[llaves.Length];
-        for (int i = 0; i < llaves.Length; i++)
+        GameObject objetoJugador = GameObject.FindGameObjectWithTag("Player");
+        if (objetoJugador != null)
         {
-            foreach (RecogerRecompensa r in todos)
-            {
-                if (r.ItemData == llaves[i]) objetos[i] = r;
-            }
+            jugador = objetoJugador.transform;
         }
 
-        Armar();
-    }
-
-    void Update()
-    {
-        if (SistemaInventario.Instance == null || jugador == null) return;
-
-        int conseguidas = 0;
-        bool cerca = false;
-
+        // Para cada llave busco su objeto en el mapa
+        RecogerRecompensa[] todas = FindObjectsByType<RecogerRecompensa>(FindObjectsSortMode.None);
+        llavesDelMapa = new RecogerRecompensa[llaves.Length];
         for (int i = 0; i < llaves.Length; i++)
         {
-            bool tiene = SistemaInventario.Instance.Get(llaves[i]) != null;
-            if (tiene) conseguidas++;
-
-            iconos[i].color = tiene ? Color.white : new Color(0.35f, 0.35f, 0.35f, 0.8f);
-            marcos[i].color = tiene ? colores[i] : new Color(0f, 0f, 0f, 0.7f);
-            estados[i].color = colores[i];
-
-            if (tiene) estados[i].text = "¡La tenés!";
-            else if (objetos[i] != null)
+            for (int j = 0; j < todas.Length; j++)
             {
-                estados[i].text = Mathf.RoundToInt(Vector3.Distance(jugador.position, Centro(objetos[i]))) + " m";
-                if (objetos[i].JugadorCerca)
+                if (todas[j].ItemData == llaves[i])
                 {
-                    cerca = true;
-                    textoAviso.text = "Presioná  [ E ]  para agarrar la llave";
+                    llavesDelMapa[i] = todas[j];
                 }
             }
         }
 
-        if (conseguidas < llaves.Length)
-        {
-            objetivo.text = "Llaves " + conseguidas + " / " + llaves.Length + "  -  Seguí las columnas de color para encontrarlas";
-        }
-        else
-        {
-            string distancia = puertaFinal != null ? " (" + Mathf.RoundToInt(Vector3.Distance(jugador.position, puertaFinal.position)) + " m)" : "";
-            objetivo.text = "¡Tenés las 3 llaves!  Andá a la puerta del edificio final" + distancia;
-        }
-
-        // No se muestra con el juego frenado (pausa o muerte)
-        aviso.SetActive(cerca && Time.timeScale > 0f);
+        ArmarPantalla();
     }
 
-    private Vector3 Centro(RecogerRecompensa llave)
+    void Update()
     {
-        Renderer render = llave.GetComponentInChildren<Renderer>();
-        return render != null ? render.bounds.center : llave.transform.position;
-    }
+        if (SistemaInventario.Instance == null || jugador == null)
+        {
+            return;
+        }
 
-    private void Armar()
-    {
-        pantalla = new GameObject("PantallaHud");
-        pantalla.transform.SetParent(transform, false);
-        Canvas canvas = pantalla.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 40;
-        CanvasScaler escala = pantalla.AddComponent<CanvasScaler>();
-        escala.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        escala.referenceResolution = new Vector2(1920f, 1080f);
-        escala.matchWidthOrHeight = 0.5f;
-
-        Vector2 arriba = new Vector2(0.5f, 1f);
-        iconos = new Image[llaves.Length];
-        marcos = new Image[llaves.Length];
-        estados = new Text[llaves.Length];
+        bool hayUnaLlaveCerca = false;
 
         for (int i = 0; i < llaves.Length; i++)
         {
-            float x = (i - (llaves.Length - 1) * 0.5f) * 150f;
-            marcos[i] = Imagen("Marco" + (i + 1), pantalla.transform, arriba, new Vector2(x, -75f), new Vector2(110f, 110f));
-            iconos[i] = Imagen("Icono", marcos[i].transform, Vector2.one * 0.5f, Vector2.zero, new Vector2(96f, 96f));
-            iconos[i].sprite = llaves[i].icon;
-            estados[i] = Texto("Estado", pantalla.transform, arriba, new Vector2(x, -152f), new Vector2(150f, 40f), 28);
+            if (SistemaInventario.Instance.Tiene(llaves[i]))
+            {
+                // Ya la tiene: se ve con color
+                iconos[i].color = Color.white;
+                marcos[i].color = colores[i];
+                distancias[i].text = "¡La tenés!";
+            }
+            else
+            {
+                // Todavia no la tiene: se ve gris y dice a cuantos metros esta
+                iconos[i].color = new Color(0.35f, 0.35f, 0.35f, 0.8f);
+                marcos[i].color = new Color(0f, 0f, 0f, 0.7f);
+                if (llavesDelMapa[i] != null)
+                {
+                    float metros = Vector3.Distance(jugador.position, llavesDelMapa[i].transform.position);
+                    distancias[i].text = Mathf.RoundToInt(metros) + " m";
+                    if (llavesDelMapa[i].jugadorCerca)
+                    {
+                        hayUnaLlaveCerca = true;
+                    }
+                }
+            }
+            distancias[i].color = colores[i];
         }
 
-        Image fondoObjetivo = Imagen("FondoObjetivo", pantalla.transform, arriba, new Vector2(0f, -200f), new Vector2(1000f, 46f));
-        fondoObjetivo.color = new Color(0f, 0f, 0f, 0.55f);
-        objetivo = Texto("Objetivo", fondoObjetivo.transform, Vector2.one * 0.5f, Vector2.zero, new Vector2(1000f, 46f), 28);
+        // Texto del objetivo
+        int cantidad = SistemaInventario.Instance.Cantidad();
+        if (cantidad < 3)
+        {
+            objetivo.text = "Llaves " + cantidad + " / 3  -  Seguí las columnas de color para encontrarlas";
+        }
+        else
+        {
+            objetivo.text = "¡Tenés las 3 llaves!  Andá a la puerta del edificio final";
+            if (puertaFinal != null)
+            {
+                float metros = Vector3.Distance(jugador.position, puertaFinal.position);
+                objetivo.text = objetivo.text + " (" + Mathf.RoundToInt(metros) + " m)";
+            }
+        }
 
-        Image fondoAviso = Imagen("AvisoTecla", pantalla.transform, new Vector2(0.5f, 0f), new Vector2(0f, 230f), new Vector2(760f, 80f));
-        fondoAviso.color = new Color(0f, 0f, 0f, 0.75f);
+        // El aviso de la tecla E solo se ve con el juego andando (no en pausa)
+        if (hayUnaLlaveCerca && Time.timeScale > 0f)
+        {
+            aviso.SetActive(true);
+        }
+        else
+        {
+            aviso.SetActive(false);
+        }
+    }
+
+    void ArmarPantalla()
+    {
+        Transform pantalla = CrearUI.Canvas("Pantalla Hud", 40, transform);
+
+        marcos = new Image[llaves.Length];
+        iconos = new Image[llaves.Length];
+        distancias = new Text[llaves.Length];
+
+        for (int i = 0; i < llaves.Length; i++)
+        {
+            float x = (i - 1) * 150f;   // la llave del medio queda en x = 0
+            marcos[i] = CrearUI.Imagen("Marco", pantalla, CrearUI.Arriba, new Vector2(x, -75f), new Vector2(110f, 110f), Color.black);
+            iconos[i] = CrearUI.Imagen("Icono", marcos[i].transform, CrearUI.Centro, Vector2.zero, new Vector2(96f, 96f), Color.white);
+            iconos[i].sprite = llaves[i].icon;
+            distancias[i] = CrearUI.Texto(pantalla, "", 28, CrearUI.Arriba, new Vector2(x, -152f), Color.white);
+        }
+
+        Image fondoObjetivo = CrearUI.Imagen("Fondo Objetivo", pantalla, CrearUI.Arriba, new Vector2(0f, -200f), new Vector2(1000f, 46f), new Color(0f, 0f, 0f, 0.55f));
+        objetivo = CrearUI.Texto(fondoObjetivo.transform, "", 28, CrearUI.Centro, Vector2.zero, Color.white);
+
+        Image fondoAviso = CrearUI.Imagen("Aviso", pantalla, CrearUI.Abajo, new Vector2(0f, 230f), new Vector2(760f, 80f), new Color(0f, 0f, 0f, 0.75f));
+        CrearUI.Texto(fondoAviso.transform, "Presioná  [ E ]  para agarrar la llave", 40, CrearUI.Centro, Vector2.zero, new Color(1f, 0.9f, 0.3f));
         aviso = fondoAviso.gameObject;
-        textoAviso = Texto("Texto", aviso.transform, Vector2.one * 0.5f, Vector2.zero, new Vector2(760f, 80f), 40);
-        textoAviso.color = new Color(1f, 0.9f, 0.3f, 1f);
         aviso.SetActive(false);
 
-        Text controles = Texto("Controles", pantalla.transform, new Vector2(1f, 0f), new Vector2(-260f, 60f), new Vector2(480f, 40f), 26);
-        controles.text = "E: agarrar llave    Esc: pausa";
-        controles.alignment = TextAnchor.MiddleRight;
-    }
-
-    private Image Imagen(string nombre, Transform padre, Vector2 ancla, Vector2 posicion, Vector2 medida)
-    {
-        Image imagen = new GameObject(nombre).AddComponent<Image>();
-        imagen.transform.SetParent(padre, false);
-        imagen.raycastTarget = false;
-        Ubicar(imagen.rectTransform, ancla, posicion, medida);
-        return imagen;
-    }
-
-    private Text Texto(string nombre, Transform padre, Vector2 ancla, Vector2 posicion, Vector2 medida, int tamanio)
-    {
-        Text texto = new GameObject(nombre).AddComponent<Text>();
-        texto.transform.SetParent(padre, false);
-        texto.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        texto.fontSize = tamanio;
-        texto.fontStyle = FontStyle.Bold;
-        texto.color = Color.white;
-        texto.alignment = TextAnchor.MiddleCenter;
-        texto.raycastTarget = false;
-        texto.gameObject.AddComponent<Outline>().effectColor = Color.black;
-        Ubicar(texto.rectTransform, ancla, posicion, medida);
-        return texto;
-    }
-
-    private void Ubicar(RectTransform rect, Vector2 ancla, Vector2 posicion, Vector2 medida)
-    {
-        rect.anchorMin = ancla;
-        rect.anchorMax = ancla;
-        rect.anchoredPosition = posicion;
-        rect.sizeDelta = medida;
+        CrearUI.Texto(pantalla, "E: agarrar llave    Esc: pausa", 26, CrearUI.AbajoDerecha, new Vector2(-260f, 60f), Color.white);
     }
 }

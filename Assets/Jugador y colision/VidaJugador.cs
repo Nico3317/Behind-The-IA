@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Vida del jugador con su barra en pantalla. Los enemigos se la agregan solos al Player.
+// Vida del jugador con su barra abajo a la izquierda. Los disparos de los drones le sacan vida.
 public class VidaJugador : MonoBehaviour
 {
     public int vidaMaxima = 100;
@@ -9,14 +9,9 @@ public class VidaJugador : MonoBehaviour
     private int vida;
     private Image relleno;
     private Text texto;
-    private GameObject barra;
+    private GameObject pantalla;
 
-    public int Vida
-    {
-        get { return vida; }
-    }
-
-    void Awake()
+    void Start()
     {
         vida = vidaMaxima;
         ArmarBarra();
@@ -26,74 +21,57 @@ public class VidaJugador : MonoBehaviour
     public void RecibirDanio(int cantidad)
     {
         ReaparecerJugador reaparecer = GetComponent<ReaparecerJugador>();
-        if (MenuMuerte.Activo || vida <= 0) return;
-        if (reaparecer != null && reaparecer.EsInvulnerable) return;
-
-        vida = Mathf.Max(0, vida - cantidad);
-
-        if (vida == 0 && reaparecer != null)
+        if (MenuMuerte.activo || reaparecer.EstaInvulnerable())
         {
+            return;
+        }
+
+        vida = vida - cantidad;
+        if (vida <= 0)
+        {
+            vida = 0;
             reaparecer.Reaparecer();
-            // Si no hay menu de muerte, reaparece con la vida llena
-            if (!MenuMuerte.Activo) vida = vidaMaxima;
+            // Si no aparecio el menu de muerte, reaparece con la vida llena
+            if (MenuMuerte.activo == false)
+            {
+                vida = vidaMaxima;
+            }
         }
         ActualizarBarra();
     }
 
-    void OnDestroy()
+    void ActualizarBarra()
     {
-        if (barra != null) Destroy(barra);
-    }
+        float porcentaje = (float)vida / vidaMaxima;   // de 0 a 1
 
-    private void ActualizarBarra()
-    {
-        float porcentaje = (float)vida / vidaMaxima;
+        // La barra se achica segun la vida y va de verde (llena) a rojo (vacia)
         relleno.rectTransform.anchorMax = new Vector2(porcentaje, 1f);
-        relleno.color = Color.Lerp(new Color(0.85f, 0.15f, 0.15f, 1f), new Color(0.2f, 0.8f, 0.3f, 1f), porcentaje);
+        Color rojo = new Color(0.85f, 0.15f, 0.15f);
+        Color verde = new Color(0.2f, 0.8f, 0.3f);
+        relleno.color = Color.Lerp(rojo, verde, porcentaje);
         texto.text = "Vida " + vida;
     }
 
-    private void ArmarBarra()
+    void ArmarBarra()
     {
-        barra = new GameObject("BarraVida");
-        Canvas canvas = barra.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 50;
-        CanvasScaler escala = barra.AddComponent<CanvasScaler>();
-        escala.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        escala.referenceResolution = new Vector2(1920f, 1080f);
+        pantalla = new GameObject("Barra de vida");
+        Transform lienzo = CrearUI.Canvas("Canvas Vida", 50, pantalla.transform);
 
-        // Abajo a la izquierda
-        Image fondo = new GameObject("Fondo").AddComponent<Image>();
-        fondo.transform.SetParent(barra.transform, false);
-        fondo.color = new Color(0f, 0f, 0f, 0.7f);
-        fondo.raycastTarget = false;
-        fondo.rectTransform.anchorMin = Vector2.zero;
-        fondo.rectTransform.anchorMax = Vector2.zero;
-        fondo.rectTransform.pivot = Vector2.zero;
-        fondo.rectTransform.anchoredPosition = new Vector2(40f, 40f);
-        fondo.rectTransform.sizeDelta = new Vector2(400f, 50f);
+        Image fondo = CrearUI.Imagen("Fondo", lienzo, Vector2.zero, new Vector2(240f, 65f), new Vector2(400f, 50f), new Color(0f, 0f, 0f, 0.7f));
 
-        relleno = new GameObject("Relleno").AddComponent<Image>();
-        relleno.transform.SetParent(fondo.transform, false);
-        relleno.raycastTarget = false;
-        Estirar(relleno.rectTransform);
+        relleno = CrearUI.Imagen("Relleno", fondo.transform, Vector2.zero, Vector2.zero, Vector2.zero, Color.green);
+        relleno.rectTransform.anchorMin = Vector2.zero;
+        relleno.rectTransform.anchorMax = Vector2.one;
+        relleno.rectTransform.pivot = Vector2.zero;
 
-        texto = new GameObject("Texto").AddComponent<Text>();
-        texto.transform.SetParent(fondo.transform, false);
-        texto.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        texto.fontSize = 30;
-        texto.alignment = TextAnchor.MiddleCenter;
-        texto.color = Color.white;
-        texto.raycastTarget = false;
-        Estirar(texto.rectTransform);
+        texto = CrearUI.Texto(fondo.transform, "", 30, CrearUI.Centro, Vector2.zero, Color.white);
     }
 
-    private void Estirar(RectTransform rect)
+    void OnDestroy()
     {
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
+        if (pantalla != null)
+        {
+            Destroy(pantalla);
+        }
     }
 }

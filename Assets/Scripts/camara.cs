@@ -1,73 +1,59 @@
 using UnityEngine;
 
+// Camara en tercera persona: gira alrededor del jugador con el mouse (o el stick derecho)
+// y se acerca si hay una pared en el medio.
 public class Camara : MonoBehaviour
 {
-    [Header("Objetivo a Seguir")]
-    [Tooltip("El transform del jugador que la cámara debe seguir.")]
-    public Transform target;
-
-    [Header("Configuración de Distancia")]
-    [Tooltip("La distancia ideal que la cámara mantendrá del objetivo.")]
-    public float distance = 10f;
-    [Tooltip("Qué tan rápido la cámara se ajusta a las colisiones.")]
+    public Transform target;                    // el jugador
+    public float distance = 10f;                // distancia al jugador
     public float collisionSmoothSpeed = 10f;
-    [Tooltip("Un pequeño margen para que la cámara no se pegue exactamente a la pared.")]
-    public float wallOffset = 0.3f;
-
-    [Header("Configuración de Movimiento")]
-    [Tooltip("Sensibilidad del movimiento del mouse (horizontal y vertical).")]
+    public float wallOffset = 0.3f;             // margen para no pegarse a la pared
     public Vector2 mouseSensitivity = new Vector2(2.5f, 2.5f);
-    [Tooltip("Sensibilidad del movimiento del stick derecho del joystick.")]
-    public Vector2 joystickSensitivity = new Vector2(80f, 80f); 
-    [Tooltip("Qué tan suavemente la cámara sigue la posición del jugador.")]
-    public float positionSmoothTime = 0.15f;
+    public Vector2 joystickSensitivity = new Vector2(80f, 80f);
+    public float positionSmoothTime = 0.15f;    // que tan suave sigue al jugador
+    public Vector2 pitchMinMax = new Vector2(-20, 80);   // cuanto puede mirar para abajo y para arriba
+    public LayerMask obstacleLayers;            // que capas cuentan como pared
 
-    [Header("Límites de Rotación Vertical")]
-    [Tooltip("El ángulo mínimo (mirando hacia abajo) y máximo (mirando hacia arriba).")]
-    public Vector2 pitchMinMax = new Vector2(-20, 80);
-
-    [Header("Colisiones")]
-    [Tooltip("Las capas que la cámara considerará como obstáculos.")]
-    public LayerMask obstacleLayers;
-
-    private float yaw;
-    private float pitch;
-    private Vector3 _currentVelocity = Vector3.zero;
+    private float yaw;     // giro horizontal
+    private float pitch;   // giro vertical
+    private Vector3 velocidadActual = Vector3.zero;
 
     void Start()
     {
+        // Escondo el mouse para poder girar la camara
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
 
+    // LateUpdate va despues de que el jugador se movio
     void LateUpdate()
     {
-        float horizontalRotation = (Input.GetAxis("Mouse X") * mouseSensitivity.x) +
-                                   (Input.GetAxis("RightStickHorizontal") * joystickSensitivity.x * Time.deltaTime);
+        // La sensibilidad que eligio el jugador en Opciones
+        float multiplicador = Opciones.Sensibilidad();
 
-        float verticalRotation = (Input.GetAxis("Mouse Y") * mouseSensitivity.y) +
-                                 (Input.GetAxis("RightStickVertical") * joystickSensitivity.y * Time.deltaTime);
+        float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity.x * multiplicador;
+        float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity.y * multiplicador;
+        float joystickX = Input.GetAxis("RightStickHorizontal") * joystickSensitivity.x * multiplicador * Time.deltaTime;
+        float joystickY = Input.GetAxis("RightStickVertical") * joystickSensitivity.y * multiplicador * Time.deltaTime;
 
-        yaw += horizontalRotation;
-        pitch -= verticalRotation; 
+        yaw = yaw + mouseX + joystickX;
+        pitch = pitch - mouseY - joystickY;
         pitch = Mathf.Clamp(pitch, pitchMinMax.x, pitchMinMax.y);
 
-        Quaternion desiredRotation = Quaternion.Euler(pitch, yaw, 0);
-        Vector3 desiredPositionOffset = desiredRotation * new Vector3(0, 0, -distance);
-        Vector3 desiredPosition = target.position + desiredPositionOffset;
+        // Donde deberia estar la camara: atras del jugador, segun el giro
+        Quaternion giro = Quaternion.Euler(pitch, yaw, 0f);
+        Vector3 posicionDeseada = target.position + giro * new Vector3(0f, 0f, -distance);
 
-        float actualDistance = distance;
-        RaycastHit hit;
-
-        if (Physics.Linecast(target.position, desiredPosition, out hit, obstacleLayers))
+        // Si hay una pared en el medio, la acerco
+        float distanciaReal = distance;
+        RaycastHit golpe;
+        if (Physics.Linecast(target.position, posicionDeseada, out golpe, obstacleLayers))
         {
-            actualDistance = Vector3.Distance(target.position, hit.point) - wallOffset;
+            distanciaReal = Vector3.Distance(target.position, golpe.point) - wallOffset;
         }
 
-        Vector3 finalPosition = target.position + (desiredRotation * new Vector3(0, 0, -actualDistance));
-
-        transform.position = Vector3.SmoothDamp(transform.position, finalPosition, ref _currentVelocity, positionSmoothTime);
-
+        Vector3 posicionFinal = target.position + giro * new Vector3(0f, 0f, -distanciaReal);
+        transform.position = Vector3.SmoothDamp(transform.position, posicionFinal, ref velocidadActual, positionSmoothTime);
         transform.LookAt(target.position);
     }
 }

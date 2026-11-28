@@ -1,14 +1,14 @@
 using UnityEngine;
 
+// Va en el jugador. Cuando pisa una plataforma que desaparece, le avisa.
 public class DetectarColision : MonoBehaviour
 {
-    private void OnControllerColliderHit(ControllerColliderHit hit)
+    void OnControllerColliderHit(ControllerColliderHit golpe)
     {
-        // Si el objeto tiene el script "DesaparecerObjeto", lo activa
-        DesaparecerObjeto obj = hit.gameObject.GetComponent<DesaparecerObjeto>();
-        if (obj != null)
+        DesaparecerObjeto plataforma = golpe.gameObject.GetComponent<DesaparecerObjeto>();
+        if (plataforma != null)
         {
-            obj.Desaparecer();
+            plataforma.Desaparecer();
         }
     }
 }

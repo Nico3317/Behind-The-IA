@@ -1,43 +1,75 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
-// Menu que aparece cuando el jugador muere. Se crea solo, no hace falta ponerlo en la escena.
-public class MenuMuerte : MenuEnJuego
+// Menu que aparece cuando atrapan al jugador: "Volver a jugar" o "Salir".
+public class MenuMuerte : MonoBehaviour
 {
-    private static MenuMuerte actual;
+    // true mientras el menu esta abierto
+    public static bool activo = false;
 
-    public static bool Activo
+    // La llama ReaparecerJugador
+    public static void Mostrar()
     {
-        get { return actual != null; }
-    }
-
-    public static void Mostrar(GameObject jugador)
-    {
-        if (Activo) return;
-
-        actual = new GameObject("MenuMuerte").AddComponent<MenuMuerte>();
-        actual.Frenar();
-        actual.ArmarPantalla("¡Te atraparon!", new Color(0.1f, 0f, 0f, 0.85f));
-        actual.CrearBoton("BotonVolver", "Volver a jugar", 0f, new Color(0.8f, 0.15f, 0.15f, 1f), actual.VolverAJugar);
-        actual.CrearBoton("BotonSalir", "Salir", -150f, new Color(0.35f, 0.35f, 0.4f, 1f), actual.SalirAlMenu);
-    }
-
-    public void VolverAJugar()
-    {
-        Time.timeScale = 1f;
-        // Si se guardo o cargo una partida, se vuelve a ese punto; si no, se empieza de nuevo
-        if (SistemaGuardado.RanuraActual >= 0 && SistemaGuardado.PrepararCarga(SistemaGuardado.RanuraActual))
+        if (activo)
         {
-            SceneManager.LoadScene(SistemaGuardado.EscenaACargar());
             return;
         }
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        activo = true;
+        GameObject objeto = new GameObject("Menu Muerte");
+        objeto.AddComponent<MenuMuerte>();
+    }
+
+    void Start()
+    {
+        // Congelo el juego, la camara y el jugador
+        Time.timeScale = 0f;
+        Camara camara = FindFirstObjectByType<Camara>();
+        if (camara != null)
+        {
+            camara.enabled = false;
+        }
+        Jugador2 jugador = FindFirstObjectByType<Jugador2>();
+        if (jugador != null)
+        {
+            jugador.enabled = false;
+        }
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        // La pantalla
+        Transform pantalla = CrearUI.Canvas("Canvas Muerte", 100, transform);
+        CrearUI.Fondo(pantalla, new Color(0.1f, 0f, 0f, 0.85f));
+        CrearUI.Texto(pantalla, "¡Te atraparon!", 110, CrearUI.Centro, new Vector2(0f, 200f), Color.white);
+        Button volver = CrearUI.Boton(pantalla, "VOLVER A JUGAR", CrearUI.Centro, new Vector2(0f, 0f));
+        Button salir = CrearUI.Boton(pantalla, "SALIR AL MENU", CrearUI.Centro, new Vector2(0f, -120f));
+        volver.onClick.AddListener(VolverAJugar);
+        salir.onClick.AddListener(SalirAlMenu);
+    }
+
+    void VolverAJugar()
+    {
+        // Si habia una partida guardada o cargada, vuelvo a esa. Si no, empiezo de nuevo.
+        if (SistemaGuardado.ranuraActual > 0)
+        {
+            SistemaGuardado.CargarPartida(SistemaGuardado.ranuraActual);
+        }
+        else
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+    }
+
+    void SalirAlMenu()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SistemaGuardado.EscenaMenu);
     }
 
     void OnDestroy()
     {
-        // Por si se sale de la escena sin tocar el boton
         Time.timeScale = 1f;
-        if (actual == this) actual = null;
+        activo = false;
     }
 }

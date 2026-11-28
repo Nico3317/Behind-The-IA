@@ -1,44 +1,59 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Crea los menus automaticamente al cargar cada escena, sin tener que tocar las escenas:
-// - En MenuPrincipal: crea el menu principal nuevo (y apaga el viejo).
-// - En la escena del juego: crea el menu de pausa (Esc) con guardar y cargar partida.
+// Arma solo lo necesario cada vez que se abre una escena, sin tener que tocar las escenas:
+// - En MenuPrincipal: crea el menu principal.
+// - En la escena del juego: crea el menu de pausa y le agrega al jugador la vida y la reaparicion.
 public static class ArranqueMenus
 {
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void Iniciar()
-    {
-        SceneManager.sceneLoaded -= AlCargarEscena;
-        SceneManager.sceneLoaded += AlCargarEscena;
-    }
-
-    // Respaldo para la primera escena (al dar Play en el editor puede no llegar el aviso de sceneLoaded)
+    // Unity llama a esta funcion sola cuando arranca el juego (por el [RuntimeInitializeOnLoadMethod])
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    static void RevisarEscenaInicial()
+    static void AlArrancarElJuego()
     {
-        AlCargarEscena(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+        PrepararEscena(SceneManager.GetActiveScene());
+
+        // Y de ahora en adelante, cada vez que se cargue otra escena
+        SceneManager.sceneLoaded += AlCargarEscena;
     }
 
     static void AlCargarEscena(Scene escena, LoadSceneMode modo)
     {
-        if (modo != LoadSceneMode.Single) return;
+        PrepararEscena(escena);
+    }
 
+    static void PrepararEscena(Scene escena)
+    {
+        // Escena del menu
         if (escena.name == SistemaGuardado.EscenaMenu)
         {
             if (Object.FindFirstObjectByType<MenuPrincipalUI>() == null)
             {
-                new GameObject("Menu Principal").AddComponent<MenuPrincipalUI>();
+                GameObject menu = new GameObject("Menu Principal");
+                menu.AddComponent<MenuPrincipalUI>();
             }
             return;
         }
 
-        bool esEscenaDeJuego = Object.FindFirstObjectByType<GeneradorDeCuadra>() != null
-                               || GameObject.FindGameObjectWithTag("Player") != null;
-
-        if (esEscenaDeJuego && Object.FindFirstObjectByType<MenuPausa>() == null)
+        // Escena del juego (es la que tiene al jugador)
+        GameObject jugador = GameObject.FindGameObjectWithTag("Player");
+        if (jugador == null)
         {
-            new GameObject("Menu Pausa").AddComponent<MenuPausa>();
+            return;
+        }
+
+        if (jugador.GetComponent<ReaparecerJugador>() == null)
+        {
+            jugador.AddComponent<ReaparecerJugador>();
+        }
+        if (jugador.GetComponent<VidaJugador>() == null)
+        {
+            jugador.AddComponent<VidaJugador>();
+        }
+
+        if (Object.FindFirstObjectByType<MenuPausa>() == null)
+        {
+            GameObject pausa = new GameObject("Menu Pausa");
+            pausa.AddComponent<MenuPausa>();
         }
     }
 }

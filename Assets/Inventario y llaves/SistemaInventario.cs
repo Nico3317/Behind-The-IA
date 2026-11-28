@@ -1,49 +1,50 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+// Guarda las llaves que junto el jugador.
+// Hay uno solo en la escena y los demas scripts lo usan con SistemaInventario.Instance
 public class SistemaInventario : MonoBehaviour
 {
-    private Dictionary<DataItemInventario, InventoryItem> itemDiccionario;
-
     public static SistemaInventario Instance;
-    public List<InventoryItem> inventario {  get; private set; }
+
+    // Lista de las llaves que ya tiene el jugador
+    public List<DataItemInventario> llaves = new List<DataItemInventario>();
 
     void Awake()
     {
         if (Instance == null)
         {
             Instance = this;
-            inventario = new List<InventoryItem>();
-            itemDiccionario = new Dictionary<DataItemInventario, InventoryItem>();
         }
         else
         {
+            // Ya habia otro inventario: este sobra
             Destroy(gameObject);
         }
     }
 
-    public InventoryItem Get(DataItemInventario referencedata)
+    // Devuelve true si el jugador ya tiene esa llave
+    public bool Tiene(DataItemInventario llave)
     {
-        if(itemDiccionario.TryGetValue(referencedata, out InventoryItem item))
-        {
-            return item;
-        }
-        return null;
+        return llaves.Contains(llave);
     }
 
-    public void Add(DataItemInventario referenceData)
+    // Agrega una llave (si ya la tenia, no hace nada)
+    public void Agregar(DataItemInventario llave)
     {
-        if (itemDiccionario.TryGetValue(referenceData, out InventoryItem item))
+        if (llave == null)
         {
-            item.AddToStack(1);
+            return;
         }
-        else
+        if (Tiene(llave) == false)
         {
-            InventoryItem newItem = new InventoryItem(referenceData);
-            inventario.Add(newItem);
-            itemDiccionario.Add(referenceData, newItem);
+            llaves.Add(llave);
         }
-
     }
 
+    // Cuantas llaves tiene el jugador
+    public int Cantidad()
+    {
+        return llaves.Count;
+    }
 }

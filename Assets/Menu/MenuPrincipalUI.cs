@@ -1,35 +1,41 @@
-using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Menu principal nuevo: Continuar, Nueva partida, Cargar partida, Opciones y Salir.
-// Se crea solo al abrir la escena MenuPrincipal (ver ArranqueMenus) y reemplaza al menu viejo.
-public class MenuPrincipalUI : MenuUIBase
+// Menu principal: Continuar, Nueva partida, Cargar partida, Opciones y Salir.
+// Se crea solo al abrir la escena MenuPrincipal (lo hace ArranqueMenus).
+public class MenuPrincipalUI : MonoBehaviour
 {
     private GameObject panelPrincipal;
-    private Button botonContinuar;
-    private RawImage fondo;
+    private PanelPartidas panelCargar;
+    private PanelOpciones panelOpciones;
 
     void Start()
     {
         Time.timeScale = 1f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-
-        Opciones.OlvidarCamara();
         Opciones.Aplicar();
 
-        OcultarMenuViejo();
-        Construir();
-        MostrarPanel(panelPrincipal);
-        StartCoroutine(Fundir(1f, 0f, 0.6f));
+        ApagarMenuViejo();
+        ArmarPantalla();
     }
 
-    // Apaga el Canvas del menu anterior que esta guardado en la escena
-    private void OcultarMenuViejo()
+    void Update()
     {
-        foreach (GameObject objeto in gameObject.scene.GetRootGameObjects())
+        // Esc vuelve al panel principal
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            panelCargar.gameObject.SetActive(false);
+            panelOpciones.gameObject.SetActive(false);
+            panelPrincipal.SetActive(true);
+        }
+    }
+
+    // La escena tiene guardado un menu viejo: lo apago para que no se vea atras
+    void ApagarMenuViejo()
+    {
+        GameObject[] objetos = gameObject.scene.GetRootGameObjects();
+        foreach (GameObject objeto in objetos)
         {
             if (objeto != gameObject && objeto.GetComponent<Canvas>() != null)
             {
@@ -38,105 +44,75 @@ public class MenuPrincipalUI : MenuUIBase
         }
     }
 
-    private void Construir()
+    void ArmarPantalla()
     {
-        CrearCanvasBase("Canvas Menu Principal", 50);
+        Transform pantalla = CrearUI.Canvas("Canvas Menu Principal", 50, transform);
 
-        // Fondo
-        RectTransform rtFondo = UIEstilo.CrearObjeto("Fondo", raiz);
-        UIEstilo.Estirar(rtFondo);
-        fondo = rtFondo.gameObject.AddComponent<RawImage>();
-        fondo.raycastTarget = false;
-        Texture2D textura = Resources.Load<Texture2D>("FondoMenu");
-        if (textura != null) fondo.texture = textura;
-        else fondo.color = new Color(0.02f, 0.06f, 0.16f, 1f);
+        // Imagen de fondo (esta en Assets/Menu/Resources/FondoMenu.png)
+        GameObject objetoFondo = CrearUI.Grupo("Imagen de fondo", pantalla);
+        RawImage fondo = objetoFondo.AddComponent<RawImage>();
+        fondo.texture = Resources.Load<Texture2D>("FondoMenu");
 
-        // Oscurecido a la izquierda para que se lean los botones
-        RectTransform rtSombra = UIEstilo.CrearObjeto("Sombra", raiz);
-        UIEstilo.Estirar(rtSombra);
-        RawImage sombra = rtSombra.gameObject.AddComponent<RawImage>();
-        sombra.texture = UIEstilo.CrearDegradado(new Color(0f, 0.01f, 0.05f, 0.88f), new Color(0f, 0.01f, 0.05f, 0f));
-        sombra.raycastTarget = false;
-        rtSombra.anchorMax = new Vector2(0.62f, 1f);
+        // Una franja oscura a la izquierda para que se lean los botones
+        CrearUI.Imagen("Franja oscura", pantalla, CrearUI.Izquierda, new Vector2(420f, 0f), new Vector2(840f, 1080f), new Color(0f, 0f, 0.05f, 0.75f));
 
-        // Titulo
-        TextMeshProUGUI titulo = UIEstilo.CrearTexto("Titulo", raiz, "BEHIND THE <color=#00E5FF>AI</color>", 112, Color.white, TextAlignmentOptions.TopLeft);
-        titulo.fontStyle = FontStyles.Bold;
-        titulo.characterSpacing = 8;
-        UIEstilo.AgregarBrillo(titulo, new Color(0f, 0.75f, 1f, 0.75f), 0.7f, 0.45f);
-        UIEstilo.Ubicar(titulo.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(150f, -90f), new Vector2(1100f, 140f));
+        CrearUI.Texto(pantalla, "BEHIND THE AI", 100, CrearUI.ArribaIzquierda, new Vector2(500f, -140f), Color.white);
+        CrearUI.Texto(pantalla, "RECUPERÁ LOS RECUERDOS DE LA HUMANIDAD", 26, CrearUI.ArribaIzquierda, new Vector2(500f, -230f), CrearUI.Celeste);
 
-        TextMeshProUGUI subtitulo = UIEstilo.CrearTexto("Subtitulo", raiz, "RECUPERA LOS RECUERDOS DE LA HUMANIDAD", 26, UIEstilo.Cian, TextAlignmentOptions.TopLeft);
-        subtitulo.characterSpacing = 14;
-        UIEstilo.Ubicar(subtitulo.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(156f, -232f), new Vector2(1100f, 40f));
+        // Panel con los botones principales
+        panelPrincipal = CrearUI.Grupo("Panel Principal", pantalla);
+        Button continuar = CrearUI.Boton(panelPrincipal.transform, "CONTINUAR", CrearUI.Izquierda, new Vector2(420f, 130f));
+        Button nueva = CrearUI.Boton(panelPrincipal.transform, "NUEVA PARTIDA", CrearUI.Izquierda, new Vector2(420f, 30f));
+        Button cargar = CrearUI.Boton(panelPrincipal.transform, "CARGAR PARTIDA", CrearUI.Izquierda, new Vector2(420f, -70f));
+        Button opciones = CrearUI.Boton(panelPrincipal.transform, "OPCIONES", CrearUI.Izquierda, new Vector2(420f, -170f));
+        Button salir = CrearUI.Boton(panelPrincipal.transform, "SALIR", CrearUI.Izquierda, new Vector2(420f, -270f));
 
-        Image linea = UIEstilo.CrearImagen("Linea", raiz, UIEstilo.Cian);
-        UIEstilo.Ubicar(linea.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(156f, -284f), new Vector2(120f, 3f));
-        Image linea2 = UIEstilo.CrearImagen("Linea2", raiz, UIEstilo.CianSuave);
-        UIEstilo.Ubicar(linea2.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(286f, -285f), new Vector2(480f, 1f));
+        continuar.onClick.AddListener(Continuar);
+        nueva.onClick.AddListener(NuevaPartida);
+        cargar.onClick.AddListener(AbrirCargar);
+        opciones.onClick.AddListener(AbrirOpciones);
+        salir.onClick.AddListener(Salir);
 
-        // Pie de pagina
-        TextMeshProUGUI version = UIEstilo.CrearTexto("Version", raiz, "PROTOTIPO v1.1", 22, UIEstilo.TextoApagado, TextAlignmentOptions.BottomLeft);
-        version.characterSpacing = 6;
-        UIEstilo.Ubicar(version.rectTransform, Vector2.zero, Vector2.zero, new Vector2(156f, 40f), new Vector2(600f, 40f));
+        // "Continuar" solo aparece si hay alguna partida guardada
+        continuar.gameObject.SetActive(SistemaGuardado.HayAlgunaPartida());
 
-        TextMeshProUGUI ayuda = UIEstilo.CrearTexto("Ayuda", raiz, "ENTER  ACEPTAR      ESC  VOLVER", 22, UIEstilo.TextoApagado, TextAlignmentOptions.BottomRight);
-        ayuda.characterSpacing = 4;
-        UIEstilo.Ubicar(ayuda.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-60f, 40f), new Vector2(700f, 40f));
-
-        // Panel principal
-        panelPrincipal = CrearPanel("Panel Principal", 560f, null);
-        botonContinuar = UIEstilo.CrearBoton(panelPrincipal.transform, "CONTINUAR", Continuar);
-        UIEstilo.CrearBoton(panelPrincipal.transform, "NUEVA PARTIDA", NuevaPartida);
-        UIEstilo.CrearBoton(panelPrincipal.transform, "CARGAR PARTIDA", () => AbrirPartidas(false));
-        UIEstilo.CrearBoton(panelPrincipal.transform, "OPCIONES", () => MostrarPanel(panelOpciones));
-        UIEstilo.CrearBoton(panelPrincipal.transform, "SALIR", () => Confirmar("¿Salir del juego?", SalirDelJuego));
-
-        // Continuar solo aparece si hay alguna partida guardada
-        botonContinuar.gameObject.SetActive(SistemaGuardado.HayAlgunaPartida());
-
-        CrearPanelPartidas(() => MostrarPanel(panelPrincipal));
-        CrearPanelOpciones(() => MostrarPanel(panelPrincipal));
-        CrearVentanaConfirmacion();
-        CrearMensajesYFundido();
+        // Los otros paneles (empiezan apagados)
+        panelCargar = PanelPartidas.Crear(pantalla, false, panelPrincipal);
+        panelOpciones = PanelOpciones.Crear(pantalla, panelPrincipal);
     }
 
-    protected override void Update()
+    void Continuar()
     {
-        base.Update();
-
-        // Movimiento muy suave del fondo
-        if (fondo != null)
+        int ranura = SistemaGuardado.RanuraMasNueva();
+        if (ranura > 0)
         {
-            float t = Time.unscaledTime * 0.05f;
-            fondo.uvRect = new Rect(0.015f + Mathf.Sin(t) * 0.012f, 0.015f + Mathf.Cos(t * 0.8f) * 0.012f, 0.97f, 0.97f);
-        }
-
-        if (Input.GetKeyDown(KeyCode.Escape))
-        {
-            Volver();
+            SistemaGuardado.CargarPartida(ranura);
         }
     }
 
-    private void NuevaPartida()
+    void NuevaPartida()
     {
         SistemaGuardado.NuevaPartida();
-        FundirYHacer(() => SceneManager.LoadScene(SistemaGuardado.EscenaJuego));
     }
 
-    private void Continuar()
+    void AbrirCargar()
     {
-        int ranura = SistemaGuardado.RanuraMasReciente();
-        if (ranura >= 0) AlCargarRanura(ranura);
+        panelPrincipal.SetActive(false);
+        panelCargar.gameObject.SetActive(true);
     }
 
-    protected override void AlCargarRanura(int ranura)
+    void AbrirOpciones()
     {
-        if (!SistemaGuardado.PrepararCarga(ranura))
-        {
-            MostrarMensaje("No se pudo cargar la partida");
-            return;
-        }
-        FundirYHacer(() => SceneManager.LoadScene(SistemaGuardado.EscenaACargar()));
+        panelPrincipal.SetActive(false);
+        panelOpciones.gameObject.SetActive(true);
+    }
+
+    void Salir()
+    {
+        Application.Quit();
+#if UNITY_EDITOR
+        // En el editor de Unity, Quit no hace nada: corto el Play
+        UnityEditor.EditorApplication.isPlaying = false;
+#endif
     }
 }

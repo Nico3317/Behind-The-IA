@@ -1,18 +1,17 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+// Botones del menu viejo (el que esta guardado en la escena MenuPrincipal).
+// Hoy no se ve porque el menu nuevo (MenuPrincipalUI) lo reemplaza, pero lo dejamos por si acaso.
 public class MenuInicial : MonoBehaviour
 {
-    public void Jugar(){
+    public void Jugar()
+    {
         SceneManager.LoadScene("MapaNuevo");
     }
 
-    public void Salir(){
-        Debug.Log("Salir...");
+    public void Salir()
+    {
         Application.Quit();
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false; // en el editor, Quit no hace nada
-#endif
     }
-
 }

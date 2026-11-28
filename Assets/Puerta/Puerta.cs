@@ -1,16 +1,13 @@
 using UnityEngine;
 
+// Puerta del edificio final: si el jugador llega con las 3 llaves, se abre (sube).
 public class Puerta : MonoBehaviour
 {
-    [Header("Referencias de Llaves")]
-
     [SerializeField] private DataItemInventario llave1Data;
     [SerializeField] private DataItemInventario llave2Data;
     [SerializeField] private DataItemInventario llave3Data;
 
-    [Header("Configuración de la Puerta")]
-    [Tooltip("La distancia que se moverá la puerta al abrirse")]
-    public float distanciaMovimiento = 3f;
+    public float distanciaMovimiento = 3f;  // cuanto sube al abrirse
     public float velocidadApertura = 1f;
 
     private bool estaAbierta = false;
@@ -25,48 +22,26 @@ public class Puerta : MonoBehaviour
     {
         if (estaAbierta)
         {
-            AbrirPuerta();
+            // Sube de a poco hasta su lugar de abierta
+            Vector3 posicionAbierta = posicionInicial + Vector3.up * distanciaMovimiento;
+            transform.position = Vector3.Lerp(transform.position, posicionAbierta, Time.deltaTime * velocidadApertura);
         }
     }
 
-    private void OnTriggerEnter(Collider other)
+    void OnTriggerEnter(Collider otro)
     {
-
-        if (other.CompareTag("Player") && !estaAbierta)
+        if (otro.CompareTag("Player") == false || SistemaInventario.Instance == null)
         {
-            if (SistemaInventario.Instance == null)
-            {
-                Debug.LogError("SistemaInventario no está listo.");
-                return;
-            }
-
-
-            bool tieneLlave1 = SistemaInventario.Instance.Get(llave1Data) != null;
-            bool tieneLlave2 = SistemaInventario.Instance.Get(llave2Data) != null;
-            bool tieneLlave3 = SistemaInventario.Instance.Get(llave3Data) != null;
-
-            if (tieneLlave1 && tieneLlave2 && tieneLlave3)
-            {
-                Debug.Log("¡Las 3 llaves encontradas! Abriendo la puerta.");
-                estaAbierta = true;
-            }
-            else
-            {
-
-                Debug.Log("Faltan llaves para abrir esta puerta.");
-            }
+            return;
         }
-    }
 
-    private void AbrirPuerta()
-    {
-        Vector3 posicionFinal = posicionInicial + Vector3.up * distanciaMovimiento;
+        bool tieneLlave1 = SistemaInventario.Instance.Tiene(llave1Data);
+        bool tieneLlave2 = SistemaInventario.Instance.Tiene(llave2Data);
+        bool tieneLlave3 = SistemaInventario.Instance.Tiene(llave3Data);
 
-        transform.position = Vector3.Lerp(
-            transform.position,
-            posicionFinal,
-            Time.deltaTime * velocidadApertura
-        );
-
+        if (tieneLlave1 && tieneLlave2 && tieneLlave3)
+        {
+            estaAbierta = true;
+        }
     }
 }

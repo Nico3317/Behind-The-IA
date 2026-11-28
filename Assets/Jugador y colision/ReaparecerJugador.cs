@@ -1,35 +1,37 @@
 using UnityEngine;
 
+// Se encarga de lo que pasa cuando un enemigo atrapa al jugador:
+// muestra el menu de muerte (o lo hace reaparecer) y le da unos segundos sin que lo puedan atrapar.
 public class ReaparecerJugador : MonoBehaviour
 {
-    [Header("Reaparicion")]
-    [Tooltip("Punto donde reaparece el jugador. Si se deja vacio, reaparece donde empezo la partida.")]
-    public Transform puntoDeReaparicion;
+    public Transform puntoDeReaparicion;   // si esta vacio, reaparece donde empezo
+    public float tiempoInvulnerable = 2f;  // segundos en que no lo pueden atrapar despues de reaparecer
+    public bool mostrarMenuAlMorir = true; // true = sale el menu "Te atraparon"
 
-    [Tooltip("Segundos en los que los enemigos no pueden volver a atrapar al jugador despues de reaparecer.")]
-    public float tiempoInvulnerable = 2f;
-
-    [Tooltip("Si esta activado, al morir aparece el menu con 'Volver a jugar'. Si no, reaparece directamente.")]
-    public bool mostrarMenuAlMorir = true;
-
-    private CharacterController characterController;
     private Vector3 posicionInicial;
-    private float timerInvulnerable;
-
-    public bool EsInvulnerable
-    {
-        get { return timerInvulnerable > 0; }
-    }
+    private float tiempoQueFaltaInvulnerable = 0f;
 
     void Awake()
     {
-        characterController = GetComponent<CharacterController>();
         posicionInicial = transform.position;
     }
 
     void Update()
     {
-        if (timerInvulnerable > 0) timerInvulnerable -= Time.deltaTime;
+        if (tiempoQueFaltaInvulnerable > 0f)
+        {
+            tiempoQueFaltaInvulnerable = tiempoQueFaltaInvulnerable - Time.deltaTime;
+        }
+    }
+
+    // Devuelve true si en este momento los enemigos no lo pueden atrapar
+    public bool EstaInvulnerable()
+    {
+        if (PantallaFinal.juegoTerminado)
+        {
+            return true;
+        }
+        return tiempoQueFaltaInvulnerable > 0f;
     }
 
     // Al guardar o cargar una partida, el jugador pasa a reaparecer en ese lugar
@@ -41,27 +43,35 @@ public class ReaparecerJugador : MonoBehaviour
 
     public void DarInvulnerabilidad()
     {
-        timerInvulnerable = tiempoInvulnerable;
+        tiempoQueFaltaInvulnerable = tiempoInvulnerable;
     }
 
+    // La llaman los enemigos cuando atrapan al jugador
     public void Reaparecer()
     {
-        if (EsInvulnerable || MenuMuerte.Activo) return;
-
-        if (mostrarMenuAlMorir)
+        if (EstaInvulnerable() || MenuMuerte.activo)
         {
-            MenuMuerte.Mostrar(gameObject);
             return;
         }
 
-        Vector3 destino = puntoDeReaparicion != null ? puntoDeReaparicion.position : posicionInicial;
+        if (mostrarMenuAlMorir)
+        {
+            MenuMuerte.Mostrar();
+            return;
+        }
 
-        // Igual que en Tp.cs: hay que apagar el CharacterController para poder mover al jugador
-        if (characterController != null) characterController.enabled = false;
+        Vector3 destino = posicionInicial;
+        if (puntoDeReaparicion != null)
+        {
+            destino = puntoDeReaparicion.position;
+        }
+
+        // Para mover un CharacterController hay que apagarlo, moverlo y prenderlo
+        CharacterController control = GetComponent<CharacterController>();
+        control.enabled = false;
         transform.position = destino;
-        if (characterController != null) characterController.enabled = true;
+        control.enabled = true;
 
-        timerInvulnerable = tiempoInvulnerable;
-        Debug.Log("Un enemigo atrapo al jugador. Reapareciendo...");
+        DarInvulnerabilidad();
     }
 }

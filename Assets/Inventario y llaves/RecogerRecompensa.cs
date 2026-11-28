@@ -1,22 +1,19 @@
 using UnityEngine;
 
+// Va en cada llave del mapa. Si el jugador esta cerca y aprieta E, la agarra.
 public class RecogerRecompensa : MonoBehaviour
 {
     public DataItemInventario ItemData;
 
-    private bool jugadorCerca = false;
+    // true mientras el jugador esta tocando la zona de la llave
+    public bool jugadorCerca = false;
 
-    // La llave tiene varios triggers: guardo cuando fue el ultimo contacto para no perderlo al salir de uno solo
-    private float ultimoContacto = -1f;
+    // Ultimo momento en que el jugador toco la zona (la llave tiene varias zonas)
+    private float ultimoContacto = -10f;
 
-    public bool JugadorCerca
+    void OnTriggerStay(Collider otro)
     {
-        get { return jugadorCerca; }
-    }
-
-    private void OnTriggerStay(Collider other)
-    {
-        if (other.CompareTag("Player"))
+        if (otro.CompareTag("Player"))
         {
             ultimoContacto = Time.time;
         }
@@ -24,29 +21,29 @@ public class RecogerRecompensa : MonoBehaviour
 
     void Update()
     {
-        jugadorCerca = ultimoContacto >= 0f && Time.time - ultimoContacto < 0.15f;
+        // Si lo toco hace muy poquito, esta cerca
+        if (Time.time - ultimoContacto < 0.15f)
+        {
+            jugadorCerca = true;
+        }
+        else
+        {
+            jugadorCerca = false;
+        }
 
         if (jugadorCerca && Input.GetKeyDown(KeyCode.E))
         {
-            IntentarRecoger();
+            Agarrar();
         }
     }
 
-    private void IntentarRecoger()
+    void Agarrar()
     {
         if (SistemaInventario.Instance == null)
         {
-            Debug.LogError("El SistemaInventario no está instanciado.");
             return;
         }
-
-        if (SistemaInventario.Instance.Get(ItemData) != null)
-        {
-            return;
-        }
-
-        SistemaInventario.Instance.Add(ItemData);
-
+        SistemaInventario.Instance.Agregar(ItemData);
         Destroy(gameObject);
     }
 }
