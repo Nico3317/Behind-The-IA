@@ -1067,12 +1067,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Jugador2
   speed: 8
-  jump1: 0.8
-  jump2: 1
-  jump3: 1.1
+  jump1: 0.55
+  jump2: 0.7
+  jump3: 0.8
   jumpChainTime: 0.8
   wallJumpForce: 2.2
-  wallJumpUp: 5
+  wallJumpUp: 4
   wallSlideSpeed: -1.5
   anim: {fileID: 8064204384020420715}
 --- !u!95 &8064204384020420715
