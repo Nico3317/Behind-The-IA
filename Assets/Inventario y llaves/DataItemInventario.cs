@@ -1,12 +1,8 @@
 using UnityEngine;
 
-// Datos de un objeto del inventario (cada llave tiene uno de estos guardado como archivo).
-// Se crea desde el menu Assets > Create > Data Item Inventario.
+// Datos de una llave: su dibujo. Cada llave es un archivo de estos.
 [CreateAssetMenu(menuName = "Data Item Inventario")]
 public class DataItemInventario : ScriptableObject
 {
-    public string id;
-    public string displayName;
     public Sprite icon;
-    public GameObject prefab;
 }

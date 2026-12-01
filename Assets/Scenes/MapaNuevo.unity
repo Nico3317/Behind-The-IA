@@ -7683,20 +7683,12 @@ MonoBehaviour:
   - {fileID: 1744293367}
   - {fileID: 177717986}
   - {fileID: 1615028264}
-  idaYVuelta: 0
   velocidad: 4.6
-  velocidadGiro: 8
-  esperaEnPunto: 0.5
-  tiempoMaximoTrabado: 3
   radioVision: 24
-  distanciaMaximaDeRuta: 30
-  tiempoParaOlvidar: 2.5
   distanciaDeAtaque: 8
-  velocidadAtaque: 5
   tiempoEntreDisparos: 0.95
   velocidadDisparo: 16
   danioDisparo: 25
-  margenAtrapar: 0.3
   color: {r: 0.6, g: 0.1, b: 0.9, a: 1}
   colorAlerta: {r: 0.9, g: 0.1, b: 0.2, a: 1}
 --- !u!143 &61098801
@@ -8414,20 +8406,12 @@ MonoBehaviour:
   - {fileID: 1069394851}
   - {fileID: 1742579104}
   - {fileID: 604892837}
-  idaYVuelta: 0
   velocidad: 4.6
-  velocidadGiro: 8
-  esperaEnPunto: 0.5
-  tiempoMaximoTrabado: 3
   radioVision: 24
-  distanciaMaximaDeRuta: 30
-  tiempoParaOlvidar: 2.5
   distanciaDeAtaque: 8
-  velocidadAtaque: 5
   tiempoEntreDisparos: 0.95
   velocidadDisparo: 16
   danioDisparo: 25
-  margenAtrapar: 0.3
   color: {r: 0.6, g: 0.1, b: 0.9, a: 1}
   colorAlerta: {r: 0.9, g: 0.1, b: 0.2, a: 1}
 --- !u!143 &69526579
@@ -32087,11 +32071,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemigoPerseguidor
   radioDeteccion: 19
   radioPerdida: 35
-  alturaMaximaDeteccion: 4
   velocidadPersecucion: 6.2
   velocidadRegreso: 3.5
-  velocidadGiro: 10
-  margenAtrapar: 0.3
   colorTranquilo: {r: 1, g: 0.55, b: 0, a: 1}
   colorAlerta: {r: 1, g: 0, b: 0, a: 1}
 --- !u!143 &293617649
@@ -39372,9 +39353,6 @@ MonoBehaviour:
   puntoA: {fileID: 192704763}
   puntoB: {fileID: 1784415889}
   velocidad: 2.5
-  velocidadGiro: 12
-  pausaEnPuntas: 0.35
-  margenAtrapar: 0.3
   color: {r: 0.1, g: 0.8, b: 0.9, a: 1}
 --- !u!136 &360483257
 CapsuleCollider:
@@ -41416,11 +41394,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 5182359688b655f44ab7178aae6f5bca, type: 3}
---- !u!4 &378059428 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 5948367623833990214, guid: 5182359688b655f44ab7178aae6f5bca, type: 3}
-  m_PrefabInstance: {fileID: 378059427}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &378059429 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1661349000727997244, guid: 5182359688b655f44ab7178aae6f5bca, type: 3}
@@ -43798,20 +43771,12 @@ MonoBehaviour:
   - {fileID: 691564751}
   - {fileID: 915003971}
   - {fileID: 526280760}
-  idaYVuelta: 0
   velocidad: 4.6
-  velocidadGiro: 8
-  esperaEnPunto: 0.5
-  tiempoMaximoTrabado: 3
   radioVision: 24
-  distanciaMaximaDeRuta: 30
-  tiempoParaOlvidar: 2.5
   distanciaDeAtaque: 8
-  velocidadAtaque: 5
   tiempoEntreDisparos: 0.95
   velocidadDisparo: 16
   danioDisparo: 25
-  margenAtrapar: 0.3
   color: {r: 0.6, g: 0.1, b: 0.9, a: 1}
   colorAlerta: {r: 0.9, g: 0.1, b: 0.2, a: 1}
 --- !u!143 &409002663
@@ -103389,11 +103354,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemigoPerseguidor
   radioDeteccion: 19
   radioPerdida: 35
-  alturaMaximaDeteccion: 4
   velocidadPersecucion: 6.2
   velocidadRegreso: 3.5
-  velocidadGiro: 10
-  margenAtrapar: 0.3
   colorTranquilo: {r: 1, g: 0.55, b: 0, a: 1}
   colorAlerta: {r: 1, g: 0, b: 0, a: 1}
 --- !u!143 &923795830
@@ -118732,107 +118694,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1041869074}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1001 &1041963165
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_Pivot.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_Pivot.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_AnchorMin.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2012001111757194821, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5223072596140791580, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_Name
-      value: Canvas
-      objectReference: {fileID: 0}
-    - target: {fileID: 5858168736667311827, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
-      propertyPath: m_IsActive
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: c2fe709d268013f4c9ee7f5ebfe30ef0, type: 3}
 --- !u!1 &1042004395
 GameObject:
   m_ObjectHideFlags: 0
@@ -121668,10 +121529,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Camara
   target: {fileID: 4664944122366993914}
   distance: 7.5
-  collisionSmoothSpeed: 10
   wallOffset: 0.3
   mouseSensitivity: {x: 2.5, y: 2.5}
-  joystickSensitivity: {x: 80, y: 80}
   positionSmoothTime: 0.15
   pitchMinMax: {x: -20, y: 80}
   obstacleLayers:
@@ -126076,11 +125935,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemigoPerseguidor
   radioDeteccion: 19
   radioPerdida: 35
-  alturaMaximaDeteccion: 4
   velocidadPersecucion: 6.2
   velocidadRegreso: 3.5
-  velocidadGiro: 10
-  margenAtrapar: 0.3
   colorTranquilo: {r: 1, g: 0.55, b: 0, a: 1}
   colorAlerta: {r: 1, g: 0, b: 0, a: 1}
 --- !u!143 &1116646801
@@ -132745,9 +132601,6 @@ MonoBehaviour:
   puntoA: {fileID: 1560616255}
   puntoB: {fileID: 1916396791}
   velocidad: 3.8
-  velocidadGiro: 12
-  pausaEnPuntas: 0.35
-  margenAtrapar: 0.3
   color: {r: 0.1, g: 0.8, b: 0.9, a: 1}
 --- !u!136 &1183634823
 CapsuleCollider:
@@ -166287,20 +166140,12 @@ MonoBehaviour:
   - {fileID: 1693777143}
   - {fileID: 144659088}
   - {fileID: 141492367}
-  idaYVuelta: 0
   velocidad: 4.6
-  velocidadGiro: 8
-  esperaEnPunto: 0.5
-  tiempoMaximoTrabado: 3
   radioVision: 24
-  distanciaMaximaDeRuta: 30
-  tiempoParaOlvidar: 2.5
   distanciaDeAtaque: 8
-  velocidadAtaque: 5
   tiempoEntreDisparos: 0.95
   velocidadDisparo: 16
   danioDisparo: 25
-  margenAtrapar: 0.3
   color: {r: 0.6, g: 0.1, b: 0.9, a: 1}
   colorAlerta: {r: 0.9, g: 0.1, b: 0.2, a: 1}
 --- !u!143 &1458882019
@@ -172098,11 +171943,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemigoPerseguidor
   radioDeteccion: 19
   radioPerdida: 35
-  alturaMaximaDeteccion: 4
   velocidadPersecucion: 6.2
   velocidadRegreso: 3.5
-  velocidadGiro: 10
-  margenAtrapar: 0.3
   colorTranquilo: {r: 1, g: 0.55, b: 0, a: 1}
   colorAlerta: {r: 1, g: 0, b: 0, a: 1}
 --- !u!143 &1523229993
@@ -178619,11 +178461,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemigoPerseguidor
   radioDeteccion: 19
   radioPerdida: 35
-  alturaMaximaDeteccion: 4
   velocidadPersecucion: 6.2
   velocidadRegreso: 3.5
-  velocidadGiro: 10
-  margenAtrapar: 0.3
   colorTranquilo: {r: 1, g: 0.55, b: 0, a: 1}
   colorAlerta: {r: 1, g: 0, b: 0, a: 1}
 --- !u!143 &1576048593
@@ -180880,7 +180719,6 @@ MonoBehaviour:
   - {r: 1, g: 0.85, b: 0.1, a: 1}
   - {r: 0.2, g: 0.9, b: 1, a: 1}
   - {r: 1, g: 0.3, b: 0.8, a: 1}
-  puertaFinal: {fileID: 378059428}
 --- !u!4 &1594276031
 Transform:
   m_ObjectHideFlags: 0
@@ -189782,11 +189620,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemigoPerseguidor
   radioDeteccion: 19
   radioPerdida: 35
-  alturaMaximaDeteccion: 4
   velocidadPersecucion: 6.2
   velocidadRegreso: 3.5
-  velocidadGiro: 10
-  margenAtrapar: 0.3
   colorTranquilo: {r: 1, g: 0.55, b: 0, a: 1}
   colorAlerta: {r: 1, g: 0, b: 0, a: 1}
 --- !u!143 &1671697776
@@ -191282,11 +191117,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemigoPerseguidor
   radioDeteccion: 19
   radioPerdida: 35
-  alturaMaximaDeteccion: 4
   velocidadPersecucion: 6.2
   velocidadRegreso: 3.5
-  velocidadGiro: 10
-  margenAtrapar: 0.3
   colorTranquilo: {r: 1, g: 0.55, b: 0, a: 1}
   colorAlerta: {r: 1, g: 0, b: 0, a: 1}
 --- !u!143 &1686038046
@@ -208651,11 +208483,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemigoPerseguidor
   radioDeteccion: 19
   radioPerdida: 35
-  alturaMaximaDeteccion: 4
   velocidadPersecucion: 6.2
   velocidadRegreso: 3.5
-  velocidadGiro: 10
-  margenAtrapar: 0.3
   colorTranquilo: {r: 1, g: 0.55, b: 0, a: 1}
   colorAlerta: {r: 1, g: 0, b: 0, a: 1}
 --- !u!143 &1826972084
@@ -211164,11 +210993,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemigoPerseguidor
   radioDeteccion: 19
   radioPerdida: 35
-  alturaMaximaDeteccion: 4
   velocidadPersecucion: 6.2
   velocidadRegreso: 3.5
-  velocidadGiro: 10
-  margenAtrapar: 0.3
   colorTranquilo: {r: 1, g: 0.55, b: 0, a: 1}
   colorAlerta: {r: 1, g: 0, b: 0, a: 1}
 --- !u!143 &1850860063
@@ -212780,20 +212606,12 @@ MonoBehaviour:
   - {fileID: 801163218}
   - {fileID: 1266118124}
   - {fileID: 2132384908}
-  idaYVuelta: 0
   velocidad: 4.6
-  velocidadGiro: 8
-  esperaEnPunto: 0.5
-  tiempoMaximoTrabado: 3
   radioVision: 24
-  distanciaMaximaDeRuta: 30
-  tiempoParaOlvidar: 2.5
   distanciaDeAtaque: 8
-  velocidadAtaque: 5
   tiempoEntreDisparos: 0.95
   velocidadDisparo: 16
   danioDisparo: 25
-  margenAtrapar: 0.3
   color: {r: 0.6, g: 0.1, b: 0.9, a: 1}
   colorAlerta: {r: 0.9, g: 0.1, b: 0.2, a: 1}
 --- !u!143 &1865828371
@@ -214193,20 +214011,12 @@ MonoBehaviour:
   - {fileID: 1848499120}
   - {fileID: 2112928830}
   - {fileID: 1839171893}
-  idaYVuelta: 0
   velocidad: 4.6
-  velocidadGiro: 8
-  esperaEnPunto: 0.5
-  tiempoMaximoTrabado: 3
   radioVision: 24
-  distanciaMaximaDeRuta: 30
-  tiempoParaOlvidar: 2.5
   distanciaDeAtaque: 8
-  velocidadAtaque: 5
   tiempoEntreDisparos: 0.95
   velocidadDisparo: 16
   danioDisparo: 25
-  margenAtrapar: 0.3
   color: {r: 0.6, g: 0.1, b: 0.9, a: 1}
   colorAlerta: {r: 0.9, g: 0.1, b: 0.2, a: 1}
 --- !u!143 &1879460843
@@ -238315,11 +238125,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemigoPerseguidor
   radioDeteccion: 19
   radioPerdida: 35
-  alturaMaximaDeteccion: 4
   velocidadPersecucion: 6.2
   velocidadRegreso: 3.5
-  velocidadGiro: 10
-  margenAtrapar: 0.3
   colorTranquilo: {r: 1, g: 0.55, b: 0, a: 1}
   colorAlerta: {r: 1, g: 0, b: 0, a: 1}
 --- !u!143 &2083280458
@@ -243186,9 +242993,6 @@ MonoBehaviour:
   puntoA: {fileID: 325308245}
   puntoB: {fileID: 1244921360}
   velocidad: 3.8
-  velocidadGiro: 12
-  pausaEnPuntas: 0.35
-  margenAtrapar: 0.3
   color: {r: 0.1, g: 0.8, b: 0.9, a: 1}
 --- !u!136 &2132564750
 CapsuleCollider:
@@ -244866,7 +244670,6 @@ SceneRoots:
   - {fileID: 1212027851}
   - {fileID: 1687738721934373954}
   - {fileID: 1078765080}
-  - {fileID: 1041963165}
   - {fileID: 1400166178}
   - {fileID: 275797976}
   - {fileID: 281706719}

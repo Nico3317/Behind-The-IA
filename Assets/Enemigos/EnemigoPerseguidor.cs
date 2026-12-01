@@ -1,158 +1,69 @@
 using UnityEngine;
 
-// Robot que espera en su lugar. Si el jugador se acerca, lo persigue.
-// Si el jugador se aleja mucho, deja de perseguirlo y vuelve a su lugar.
+// Robot que espera en su lugar. Si el jugador se acerca, lo persigue. Si se aleja mucho, vuelve.
 public class EnemigoPerseguidor : MonoBehaviour
 {
-    public float radioDeteccion = 15f;        // si el jugador entra en este radio, lo persigue
-    public float radioPerdida = 30f;          // si el jugador sale de este radio, lo deja
-    public float alturaMaximaDeteccion = 4f;  // asi no persigue al jugador si esta arriba de un edificio
+    public float radioDeteccion = 15f;        // si el jugador se acerca a menos de esto, lo persigue
+    public float radioPerdida = 30f;          // si se aleja mas que esto, lo deja
     public float velocidadPersecucion = 5.5f;
     public float velocidadRegreso = 3f;
-    public float velocidadGiro = 10f;
-    public float margenAtrapar = 0.3f;        // distancia extra a la que atrapa al jugador
     public Color colorTranquilo = new Color(1f, 0.55f, 0f);
     public Color colorAlerta = Color.red;
 
-    private bool persiguiendo = false;
-    private Vector3 posicionInicial;
-    private float velocidadCaida = 0f;
-
-    private CharacterController control;
-    private Collider miCollider;
-    private ModeloEnemigo modelo;
     private Transform jugador;
-    private CharacterController jugadorCC;
+    private Vector3 suLugar;
+    private bool persiguiendo = false;
 
     void Start()
     {
-        control = GetComponent<CharacterController>();
-        miCollider = GetComponent<Collider>();
-        modelo = GetComponent<ModeloEnemigo>();
-        posicionInicial = transform.position;
-        Pintar(colorTranquilo);
-
-        GameObject objetoJugador = GameObject.FindGameObjectWithTag("Player");
-        if (objetoJugador != null)
-        {
-            jugador = objetoJugador.transform;
-            jugadorCC = objetoJugador.GetComponent<CharacterController>();
-        }
+        jugador = GameObject.FindGameObjectWithTag("Player").transform;
+        suLugar = transform.position;
+        GetComponent<ModeloEnemigo>().Pintar(colorTranquilo);
     }
 
     void Update()
     {
-        if (jugador == null)
+        float distanciaDesdeSuLugar = Vector3.Distance(suLugar, jugador.position);
+
+        // ¿Empieza o deja de perseguir?
+        if (distanciaDesdeSuLugar < radioDeteccion && persiguiendo == false)
         {
-            return;
+            persiguiendo = true;
+            GetComponent<ModeloEnemigo>().Pintar(colorAlerta);
+        }
+        if (distanciaDesdeSuLugar > radioPerdida && persiguiendo)
+        {
+            persiguiendo = false;
+            GetComponent<ModeloEnemigo>().Pintar(colorTranquilo);
         }
 
+        // Camina hacia el jugador o hacia su lugar
         if (persiguiendo)
         {
-            if (JugadorEstaCerca(radioPerdida) == false)
-            {
-                // Se alejo mucho: lo deja
-                persiguiendo = false;
-                Pintar(colorTranquilo);
-            }
-            else
-            {
-                Mover(jugadorCC.bounds.center - transform.position, velocidadPersecucion);
-                if (TocaAlJugador())
-                {
-                    AtraparAlJugador();
-                    persiguiendo = false;
-                    Pintar(colorTranquilo);
-                }
-            }
+            Caminar(jugador.position, velocidadPersecucion);
         }
         else
         {
-            if (JugadorEstaCerca(radioDeteccion))
-            {
-                // Lo vio: lo empieza a perseguir
-                persiguiendo = true;
-                Pintar(colorAlerta);
-            }
-            else
-            {
-                // Vuelve a su lugar (si ya llego, se queda quieto)
-                Vector3 haciaSuLugar = posicionInicial - transform.position;
-                haciaSuLugar.y = 0f;
-                if (haciaSuLugar.magnitude > 0.5f)
-                {
-                    Mover(haciaSuLugar, velocidadRegreso);
-                }
-                else
-                {
-                    Mover(Vector3.zero, 0f);
-                }
-            }
+            Caminar(suLugar, velocidadRegreso);
         }
-    }
 
-    // ¿El jugador esta a menos de "radio" metros del lugar del enemigo (y mas o menos a la misma altura)?
-    bool JugadorEstaCerca(float radio)
-    {
-        Vector3 diferencia = jugadorCC.bounds.center - posicionInicial;
-        if (Mathf.Abs(diferencia.y) > alturaMaximaDeteccion + control.height)
+        // Si lo toca, el jugador pierde
+        if (Vector3.Distance(transform.position, jugador.position) < 1.5f)
         {
-            return false;
+            jugador.GetComponent<VidaJugador>().Morir();
         }
-        diferencia.y = 0f;
-        return diferencia.magnitude <= radio;
     }
 
-    // Camina en esa direccion (y cae si no esta en el piso)
-    void Mover(Vector3 direccion, float velocidad)
+    void Caminar(Vector3 destino, float velocidad)
     {
+        Vector3 direccion = destino - transform.position;
         direccion.y = 0f;
-        Vector3 movimiento = Vector3.zero;
-        if (direccion.magnitude > 0.1f)
+        if (direccion.magnitude < 0.5f)
         {
-            movimiento = direccion.normalized * velocidad;
-            Quaternion giro = Quaternion.LookRotation(direccion);
-            transform.rotation = Quaternion.Slerp(transform.rotation, giro, Time.deltaTime * velocidadGiro);
+            return;   // ya llego
         }
-
-        // Gravedad
-        if (control.isGrounded && velocidadCaida < 0f)
-        {
-            velocidadCaida = -2f;
-        }
-        velocidadCaida = velocidadCaida - 20f * Time.deltaTime;
-        movimiento.y = velocidadCaida;
-
-        control.Move(movimiento * Time.deltaTime);
-    }
-
-    bool TocaAlJugador()
-    {
-        ReaparecerJugador reaparecer = jugador.GetComponent<ReaparecerJugador>();
-        if (reaparecer != null && reaparecer.EstaInvulnerable())
-        {
-            return false;
-        }
-        // Agrando un poquito la caja del enemigo y me fijo si choca con la del jugador
-        Bounds misBordes = miCollider.bounds;
-        misBordes.Expand(margenAtrapar * 2f);
-        return misBordes.Intersects(jugadorCC.bounds);
-    }
-
-    void AtraparAlJugador()
-    {
-        ReaparecerJugador reaparecer = jugador.GetComponent<ReaparecerJugador>();
-        if (reaparecer != null)
-        {
-            reaparecer.Reaparecer();
-        }
-    }
-
-    void Pintar(Color color)
-    {
-        if (modelo != null)
-        {
-            modelo.PintarCuerpo(color);
-        }
+        transform.rotation = Quaternion.LookRotation(direccion);
+        // SimpleMove camina y ademas aplica la gravedad
+        GetComponent<CharacterController>().SimpleMove(direccion.normalized * velocidad);
     }
 }

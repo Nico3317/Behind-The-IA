@@ -1,63 +1,43 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Panel con las 3 partidas. Sirve para guardar (modoGuardar = true) o para cargar (modoGuardar = false).
-// Lo usan el menu principal y el menu de pausa.
+// Panel con las 3 partidas. Sirve para guardar (si guardar = true) o para cargar.
 public class PanelPartidas : MonoBehaviour
 {
-    public bool modoGuardar;
-    public GameObject panelAnterior;   // el panel que se muestra al tocar "Volver"
+    public bool guardar;
+    public GameObject panelAnterior;   // el panel que vuelve a aparecer al tocar "Volver"
 
     private Text titulo;
     private Button boton1;
     private Button boton2;
     private Button boton3;
 
-    // Crea el panel adentro de "padre" y lo deja apagado
-    public static PanelPartidas Crear(Transform padre, bool modoGuardar, GameObject panelAnterior)
+    // Crea el panel (apagado) adentro de "padre"
+    public static PanelPartidas Crear(Transform padre, bool guardar, GameObject panelAnterior)
     {
         GameObject objeto = CrearUI.Grupo("Panel Partidas", padre);
-        PanelPartidas panel = objeto.AddComponent<PanelPartidas>();
-        panel.modoGuardar = modoGuardar;
-        panel.panelAnterior = panelAnterior;
-        panel.Armar();
         objeto.SetActive(false);
+        PanelPartidas panel = objeto.AddComponent<PanelPartidas>();
+        panel.guardar = guardar;
+        panel.panelAnterior = panelAnterior;
+
+        panel.titulo = CrearUI.Texto(objeto.transform, "", 44, CrearUI.Izquierda, new Vector2(420f, 215f));
+        panel.boton1 = CrearUI.Boton(objeto.transform, "", CrearUI.Izquierda, new Vector2(420f, 130f));
+        panel.boton2 = CrearUI.Boton(objeto.transform, "", CrearUI.Izquierda, new Vector2(420f, 30f));
+        panel.boton3 = CrearUI.Boton(objeto.transform, "", CrearUI.Izquierda, new Vector2(420f, -70f));
+        Button volver = CrearUI.Boton(objeto.transform, "VOLVER", CrearUI.Izquierda, new Vector2(420f, -200f));
+
+        panel.boton1.onClick.AddListener(panel.Elegir1);
+        panel.boton2.onClick.AddListener(panel.Elegir2);
+        panel.boton3.onClick.AddListener(panel.Elegir3);
+        volver.onClick.AddListener(panel.Volver);
         return panel;
     }
 
-    void Armar()
-    {
-        titulo = CrearUI.Texto(transform, "", 44, CrearUI.Izquierda, new Vector2(500f, 215f), CrearUI.Celeste);
-
-        boton1 = CrearUI.Boton(transform, "", CrearUI.Izquierda, new Vector2(500f, 130f));
-        boton2 = CrearUI.Boton(transform, "", CrearUI.Izquierda, new Vector2(500f, 30f));
-        boton3 = CrearUI.Boton(transform, "", CrearUI.Izquierda, new Vector2(500f, -70f));
-        Button volver = CrearUI.Boton(transform, "VOLVER", CrearUI.Izquierda, new Vector2(500f, -200f));
-
-        // Los botones de partida son mas anchos para que entre la fecha
-        boton1.GetComponent<RectTransform>().sizeDelta = new Vector2(760f, 80f);
-        boton2.GetComponent<RectTransform>().sizeDelta = new Vector2(760f, 80f);
-        boton3.GetComponent<RectTransform>().sizeDelta = new Vector2(760f, 80f);
-
-        boton1.onClick.AddListener(ElegirPartida1);
-        boton2.onClick.AddListener(ElegirPartida2);
-        boton3.onClick.AddListener(ElegirPartida3);
-        volver.onClick.AddListener(Volver);
-    }
-
-    // Unity llama a OnEnable cada vez que se muestra el panel
+    // Unity la llama cada vez que el panel aparece: actualizo los textos
     void OnEnable()
     {
-        ActualizarTextos();
-    }
-
-    void ActualizarTextos()
-    {
-        if (titulo == null)
-        {
-            return;
-        }
-        if (modoGuardar)
+        if (guardar)
         {
             titulo.text = "GUARDAR PARTIDA";
         }
@@ -65,50 +45,37 @@ public class PanelPartidas : MonoBehaviour
         {
             titulo.text = "CARGAR PARTIDA";
         }
-        ActualizarBoton(boton1, 1);
-        ActualizarBoton(boton2, 2);
-        ActualizarBoton(boton3, 3);
+        MostrarPartida(boton1, 1);
+        MostrarPartida(boton2, 2);
+        MostrarPartida(boton3, 3);
     }
 
-    void ActualizarBoton(Button boton, int ranura)
+    void MostrarPartida(Button boton, int ranura)
     {
         DatosPartida datos = SistemaGuardado.Leer(ranura);
         if (datos == null)
         {
-            CrearUI.CambiarTextoDelBoton(boton, "PARTIDA " + ranura + "  -  vacía");
-            // Para cargar, una partida vacia no se puede tocar
-            boton.interactable = modoGuardar;
+            CrearUI.CambiarTexto(boton, "PARTIDA " + ranura + " - vacía");
+            boton.interactable = guardar;   // una partida vacia no se puede cargar
         }
         else
         {
-            string tiempo = SistemaGuardado.TiempoComoTexto(datos.tiempoJugado);
-            CrearUI.CambiarTextoDelBoton(boton, "PARTIDA " + ranura + "  -  " + datos.fecha + "  -  llaves " + datos.llaves.Count + "/3  -  " + tiempo);
+            CrearUI.CambiarTexto(boton, "PARTIDA " + ranura + " - " + datos.fecha + " - llaves " + datos.llaves.Count);
             boton.interactable = true;
         }
     }
 
-    void ElegirPartida1()
-    {
-        Elegir(1);
-    }
-
-    void ElegirPartida2()
-    {
-        Elegir(2);
-    }
-
-    void ElegirPartida3()
-    {
-        Elegir(3);
-    }
+    void Elegir1() { Elegir(1); }
+    void Elegir2() { Elegir(2); }
+    void Elegir3() { Elegir(3); }
 
     void Elegir(int ranura)
     {
-        if (modoGuardar)
+        if (guardar)
         {
             SistemaGuardado.GuardarPartida(ranura);
-            ActualizarTextos();   // para que se vea la fecha nueva
-            titulo.text = "¡GUARDADA EN LA PARTIDA " + ranura + "!";
+            OnEnable();
+            titulo.text = "¡GUARDADA!";
         }
         else
         {
@@ -116,6 +83,14 @@ public class PanelPartidas : MonoBehaviour
         }
     }
 
+    // Muestra este panel y esconde el anterior
+    public void Abrir()
+    {
+        panelAnterior.SetActive(false);
+        gameObject.SetActive(true);
+    }
+
+    // Esconde este panel y vuelve al anterior
     void Volver()
     {
         gameObject.SetActive(false);

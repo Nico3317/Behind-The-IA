@@ -1,100 +1,62 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Panel de opciones: cada boton cambia una opcion al siguiente valor.
-// Lo usan el menu principal y el menu de pausa.
+// Panel de opciones: cada boton cambia una opcion.
 public class PanelOpciones : MonoBehaviour
 {
-    public GameObject panelAnterior;   // el panel que se muestra al tocar "Volver"
+    public GameObject panelAnterior;   // el panel que vuelve a aparecer al tocar "Volver"
 
     private Button botonVolumen;
     private Button botonSensibilidad;
-    private Button botonCalidad;
-    private Button botonPantalla;
 
-    // Crea el panel adentro de "padre" y lo deja apagado
+    // Crea el panel (apagado) adentro de "padre"
     public static PanelOpciones Crear(Transform padre, GameObject panelAnterior)
     {
         GameObject objeto = CrearUI.Grupo("Panel Opciones", padre);
+        objeto.SetActive(false);
         PanelOpciones panel = objeto.AddComponent<PanelOpciones>();
         panel.panelAnterior = panelAnterior;
-        panel.Armar();
-        objeto.SetActive(false);
+
+        CrearUI.Texto(objeto.transform, "OPCIONES", 44, CrearUI.Izquierda, new Vector2(420f, 215f));
+        panel.botonVolumen = CrearUI.Boton(objeto.transform, "", CrearUI.Izquierda, new Vector2(420f, 130f));
+        panel.botonSensibilidad = CrearUI.Boton(objeto.transform, "", CrearUI.Izquierda, new Vector2(420f, 30f));
+        Button pantalla = CrearUI.Boton(objeto.transform, "PANTALLA COMPLETA", CrearUI.Izquierda, new Vector2(420f, -70f));
+        Button volver = CrearUI.Boton(objeto.transform, "VOLVER", CrearUI.Izquierda, new Vector2(420f, -200f));
+
+        panel.botonVolumen.onClick.AddListener(panel.TocarVolumen);
+        panel.botonSensibilidad.onClick.AddListener(panel.TocarSensibilidad);
+        pantalla.onClick.AddListener(Opciones.CambiarPantallaCompleta);
+        volver.onClick.AddListener(panel.Volver);
         return panel;
     }
 
-    void Armar()
-    {
-        CrearUI.Texto(transform, "OPCIONES", 44, CrearUI.Izquierda, new Vector2(420f, 215f), CrearUI.Celeste);
-
-        botonVolumen = CrearUI.Boton(transform, "", CrearUI.Izquierda, new Vector2(420f, 130f));
-        botonSensibilidad = CrearUI.Boton(transform, "", CrearUI.Izquierda, new Vector2(420f, 30f));
-        botonCalidad = CrearUI.Boton(transform, "", CrearUI.Izquierda, new Vector2(420f, -70f));
-        botonPantalla = CrearUI.Boton(transform, "", CrearUI.Izquierda, new Vector2(420f, -170f));
-        Button volver = CrearUI.Boton(transform, "VOLVER", CrearUI.Izquierda, new Vector2(420f, -300f));
-
-        botonVolumen.onClick.AddListener(TocarVolumen);
-        botonSensibilidad.onClick.AddListener(TocarSensibilidad);
-        botonCalidad.onClick.AddListener(TocarCalidad);
-        botonPantalla.onClick.AddListener(TocarPantalla);
-        volver.onClick.AddListener(Volver);
-    }
-
-    // Unity llama a OnEnable cada vez que se muestra el panel
+    // Unity la llama cada vez que el panel aparece: actualizo los textos
     void OnEnable()
     {
-        ActualizarTextos();
-    }
-
-    void ActualizarTextos()
-    {
-        if (botonVolumen == null)
-        {
-            return;
-        }
-
-        int volumen = Mathf.RoundToInt(Opciones.Volumen() * 100f);
-        CrearUI.CambiarTextoDelBoton(botonVolumen, "VOLUMEN: " + volumen + "%");
-
-        CrearUI.CambiarTextoDelBoton(botonSensibilidad, "SENSIBILIDAD: x" + Opciones.Sensibilidad());
-
-        string nombreCalidad = QualitySettings.names[Opciones.Calidad()];
-        CrearUI.CambiarTextoDelBoton(botonCalidad, "CALIDAD: " + nombreCalidad);
-
-        if (Opciones.PantallaCompleta())
-        {
-            CrearUI.CambiarTextoDelBoton(botonPantalla, "PANTALLA COMPLETA: SÍ");
-        }
-        else
-        {
-            CrearUI.CambiarTextoDelBoton(botonPantalla, "PANTALLA COMPLETA: NO");
-        }
+        CrearUI.CambiarTexto(botonVolumen, "VOLUMEN: " + Mathf.RoundToInt(Opciones.Volumen() * 100) + "%");
+        CrearUI.CambiarTexto(botonSensibilidad, "SENSIBILIDAD: x" + Opciones.Sensibilidad());
     }
 
     void TocarVolumen()
     {
-        Opciones.SubirVolumen();
-        ActualizarTextos();
+        Opciones.CambiarVolumen();
+        OnEnable();
     }
 
     void TocarSensibilidad()
     {
-        Opciones.SubirSensibilidad();
-        ActualizarTextos();
+        Opciones.CambiarSensibilidad();
+        OnEnable();
     }
 
-    void TocarCalidad()
+    // Muestra este panel y esconde el anterior
+    public void Abrir()
     {
-        Opciones.SiguienteCalidad();
-        ActualizarTextos();
+        panelAnterior.SetActive(false);
+        gameObject.SetActive(true);
     }
 
-    void TocarPantalla()
-    {
-        Opciones.CambiarPantallaCompleta();
-        ActualizarTextos();
-    }
-
+    // Esconde este panel y vuelve al anterior
     void Volver()
     {
         gameObject.SetActive(false);

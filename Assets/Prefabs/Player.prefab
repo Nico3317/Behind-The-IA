@@ -1006,6 +1006,7 @@ GameObject:
   - component: {fileID: 688837028567289259}
   - component: {fileID: 8064204384020420715}
   - component: {fileID: 8720165981494285788}
+  - component: {fileID: 1763381071745431704}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -1071,9 +1072,6 @@ MonoBehaviour:
   jump2: 0.7
   jump3: 0.8
   jumpChainTime: 0.8
-  wallJumpForce: 2.2
-  wallJumpUp: 4
-  wallSlideSpeed: -1.5
   anim: {fileID: 8064204384020420715}
 --- !u!95 &8064204384020420715
 Animator:
@@ -1109,6 +1107,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 437f216174c01494e8880782c4d58eb3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DetectarColision
+--- !u!114 &1763381071745431704
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3186488062642910236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14b058f86356ae24da43db5a11388ef8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VidaJugador
+  vida: 100
 --- !u!1 &3211672075526493494
 GameObject:
   m_ObjectHideFlags: 0

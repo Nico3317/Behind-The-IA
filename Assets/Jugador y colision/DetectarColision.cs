@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Va en el jugador. Cuando pisa una plataforma que desaparece, le avisa.
+// Va en el jugador: cuando pisa una plataforma que desaparece, le avisa.
 public class DetectarColision : MonoBehaviour
 {
     void OnControllerColliderHit(ControllerColliderHit golpe)
