@@ -12,19 +12,16 @@ public class DatosPartida
     public string fecha;
 }
 
-// Guardar y cargar partidas. Hay 3 lugares: partida 1, 2 y 3.
-// Cada partida es un archivo de texto: partida_1.json, partida_2.json y partida_3.json
 public static class SistemaGuardado
 {
-    public static DatosPartida partidaParaCargar = null;   // la que hay que poner al abrir el mapa
-    public static int ranuraActual = 0;                    // la ultima partida usada (0 = ninguna)
+    public static DatosPartida partidaParaCargar = null;
+    public static int ranuraActual = 0;
 
     static string Archivo(int ranura)
     {
         return Application.persistentDataPath + "/partida_" + ranura + ".json";
     }
 
-    // Lee una partida (si no hay nada guardado, devuelve null)
     public static DatosPartida Leer(int ranura)
     {
         if (File.Exists(Archivo(ranura)) == false)
@@ -53,7 +50,7 @@ public static class SistemaGuardado
         File.WriteAllText(Archivo(ranura), JsonUtility.ToJson(datos));
 
         ranuraActual = ranura;
-        PlayerPrefs.SetInt("ultima_partida", ranura);   // para el boton "Continuar"
+        PlayerPrefs.SetInt("ultima_partida", ranura);
     }
 
     public static void CargarPartida(int ranura)
@@ -64,7 +61,6 @@ public static class SistemaGuardado
         SceneManager.LoadScene("MapaNuevo");
     }
 
-    // La llama el menu de pausa al empezar: pone al jugador y las llaves como estaban
     public static void PonerPartidaCargada()
     {
         if (partidaParaCargar == null)
@@ -72,14 +68,12 @@ public static class SistemaGuardado
             return;
         }
 
-        // El jugador vuelve a donde estaba (para mover un CharacterController hay que apagarlo un momento)
         GameObject jugador = GameObject.FindGameObjectWithTag("Player");
         jugador.GetComponent<CharacterController>().enabled = false;
         jugador.transform.position = partidaParaCargar.posicion;
         jugador.GetComponent<CharacterController>().enabled = true;
         jugador.GetComponent<VidaJugador>().Proteger();
 
-        // Las llaves que ya tenia: van al inventario y se sacan del mapa
         foreach (RecogerRecompensa llave in Object.FindObjectsByType<RecogerRecompensa>(FindObjectsSortMode.None))
         {
             if (partidaParaCargar.llaves.Contains(llave.ItemData.name))

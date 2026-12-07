@@ -16,15 +16,13 @@ public class EnemigoParkour : MonoBehaviour
         jugador = GameObject.FindGameObjectWithTag("Player").transform;
         destino = puntoB;
         GetComponent<ModeloEnemigo>().Pintar(color);
-        GetComponent<Collider>().isTrigger = true;   // asi no empuja al jugador
+        GetComponent<Collider>().isTrigger = true;
     }
 
     void Update()
     {
-        // Avanza hacia el destino
         transform.position = Vector3.MoveTowards(transform.position, destino.position, velocidad * Time.deltaTime);
 
-        // Cuando llega, cambia de destino
         if (transform.position == destino.position)
         {
             if (destino == puntoA)
@@ -37,7 +35,6 @@ public class EnemigoParkour : MonoBehaviour
             }
         }
 
-        // Si lo toca, el jugador pierde
         if (Vector3.Distance(transform.position, jugador.position) < 1.3f)
         {
             jugador.GetComponent<VidaJugador>().Morir();

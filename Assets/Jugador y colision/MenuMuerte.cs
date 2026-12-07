@@ -7,7 +7,6 @@ public class MenuMuerte : MonoBehaviour
 {
     public static bool activo = false;
 
-    // La llama VidaJugador
     public static void Mostrar()
     {
         activo = true;
@@ -16,7 +15,6 @@ public class MenuMuerte : MonoBehaviour
 
     void Start()
     {
-        // Congelo el juego y muestro el mouse
         Time.timeScale = 0f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
@@ -30,7 +28,6 @@ public class MenuMuerte : MonoBehaviour
 
     void VolverAJugar()
     {
-        // Si habia una partida guardada, vuelve a ella. Si no, empieza de nuevo.
         if (SistemaGuardado.ranuraActual > 0)
         {
             SistemaGuardado.CargarPartida(SistemaGuardado.ranuraActual);
@@ -46,7 +43,6 @@ public class MenuMuerte : MonoBehaviour
         SceneManager.LoadScene("MenuPrincipal");
     }
 
-    // Cuando se cambia de escena, el juego vuelve a andar
     void OnDestroy()
     {
         Time.timeScale = 1f;

@@ -4,12 +4,11 @@ using UnityEngine.UI;
 // Panel de opciones: cada boton cambia una opcion.
 public class PanelOpciones : MonoBehaviour
 {
-    public GameObject panelAnterior;   // el panel que vuelve a aparecer al tocar "Volver"
+    public GameObject panelAnterior;
 
     private Button botonVolumen;
     private Button botonSensibilidad;
 
-    // Crea el panel (apagado) adentro de "padre"
     public static PanelOpciones Crear(Transform padre, GameObject panelAnterior)
     {
         GameObject objeto = CrearUI.Grupo("Panel Opciones", padre);
@@ -30,7 +29,6 @@ public class PanelOpciones : MonoBehaviour
         return panel;
     }
 
-    // Unity la llama cada vez que el panel aparece: actualizo los textos
     void OnEnable()
     {
         CrearUI.CambiarTexto(botonVolumen, "VOLUMEN: " + Mathf.RoundToInt(Opciones.Volumen() * 100) + "%");
@@ -49,14 +47,12 @@ public class PanelOpciones : MonoBehaviour
         OnEnable();
     }
 
-    // Muestra este panel y esconde el anterior
     public void Abrir()
     {
         panelAnterior.SetActive(false);
         gameObject.SetActive(true);
     }
 
-    // Esconde este panel y vuelve al anterior
     void Volver()
     {
         gameObject.SetActive(false);

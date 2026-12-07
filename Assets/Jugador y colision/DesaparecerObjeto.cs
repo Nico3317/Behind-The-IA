@@ -6,9 +6,8 @@ public class DesaparecerObjeto : MonoBehaviour
     public float delayAntesDeDesaparecer = 0.5f;
     public float tiempoDesaparecido = 2f;
 
-    private float contador = -1f;   // -1 = nadie la piso
+    private float contador = -1f;
 
-    // La llama DetectarColision cuando el jugador la pisa
     public void Desaparecer()
     {
         if (contador < 0f)
@@ -25,7 +24,6 @@ public class DesaparecerObjeto : MonoBehaviour
         }
         contador = contador + Time.deltaTime;
 
-        // Esta desaparecida entre el "delay" y el "delay + tiempo desaparecido"
         bool desaparecida = contador > delayAntesDeDesaparecer;
         GetComponent<Renderer>().enabled = !desaparecida;
         GetComponent<Collider>().enabled = !desaparecida;

@@ -5,8 +5,8 @@ using UnityEngine.UI;
 // Menu de pausa (tecla Esc): Continuar, Guardar, Cargar, Opciones, Menu principal y Salir.
 public class MenuPausa : MonoBehaviour
 {
-    private GameObject menu;           // todo el menu: se prende al pausar
-    private GameObject panelPausa;     // los botones principales
+    private GameObject menu;
+    private GameObject panelPausa;
     private PanelPartidas panelGuardar;
     private PanelPartidas panelCargar;
     private PanelOpciones panelOpciones;
@@ -41,13 +41,11 @@ public class MenuPausa : MonoBehaviour
 
         menu.SetActive(false);
 
-        // Si venimos de "Cargar partida", pongo al jugador y las llaves como estaban
         SistemaGuardado.PonerPartidaCargada();
     }
 
     void Update()
     {
-        // Con el menu de muerte o el final abiertos, Esc no hace nada
         if (MenuMuerte.activo || PantallaFinal.juegoTerminado)
         {
             return;
@@ -67,11 +65,10 @@ public class MenuPausa : MonoBehaviour
 
     void Pausar()
     {
-        Time.timeScale = 0f;   // congela el juego
+        Time.timeScale = 0f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         FindFirstObjectByType<Camara>().enabled = false;
-        // Siempre arranca en los botones principales
         menu.SetActive(true);
         panelPausa.SetActive(true);
         panelGuardar.gameObject.SetActive(false);
@@ -93,7 +90,6 @@ public class MenuPausa : MonoBehaviour
         SceneManager.LoadScene("MenuPrincipal");
     }
 
-    // Al cambiar de escena, el juego vuelve a andar
     void OnDestroy()
     {
         Time.timeScale = 1f;

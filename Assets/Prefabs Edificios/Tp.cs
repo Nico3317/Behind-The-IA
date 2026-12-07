@@ -13,7 +13,6 @@ public class Tp : MonoBehaviour
             return;
         }
 
-        // Para mover un CharacterController hay que apagarlo, moverlo y prenderlo
         CharacterController control = otro.GetComponent<CharacterController>();
         control.enabled = false;
         otro.transform.position = Target.position;

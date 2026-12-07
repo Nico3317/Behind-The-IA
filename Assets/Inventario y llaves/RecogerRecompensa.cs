@@ -8,7 +8,6 @@ public class RecogerRecompensa : MonoBehaviour
 
     private float ultimaVezQueLoToco = -10f;
 
-    // Unity la llama mientras el jugador esta tocando la zona de la llave
     void OnTriggerStay(Collider otro)
     {
         if (otro.CompareTag("Player"))
@@ -19,7 +18,6 @@ public class RecogerRecompensa : MonoBehaviour
 
     void Update()
     {
-        // Esta cerca si lo toco hace muy poquito
         jugadorCerca = Time.time - ultimaVezQueLoToco < 0.15f;
 
         if (jugadorCerca && Input.GetKeyDown(KeyCode.E))

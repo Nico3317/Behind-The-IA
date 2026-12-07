@@ -7,8 +7,8 @@ public class EnemigoPatrulla : MonoBehaviour
 {
     public List<Transform> puntosDePatrulla = new List<Transform>();
     public float velocidad = 4f;
-    public float radioVision = 20f;           // a esta distancia ve al jugador
-    public float distanciaDeAtaque = 8f;      // no se acerca mas que esto
+    public float radioVision = 20f;
+    public float distanciaDeAtaque = 8f;
     public float tiempoEntreDisparos = 1.2f;
     public float velocidadDisparo = 14f;
     public int danioDisparo = 20;
@@ -36,7 +36,6 @@ public class EnemigoPatrulla : MonoBehaviour
             Patrullar();
         }
 
-        // Si lo toca, el jugador pierde
         if (Vector3.Distance(transform.position, jugador.position) < 1.5f)
         {
             jugador.GetComponent<VidaJugador>().Morir();
@@ -49,7 +48,6 @@ public class EnemigoPatrulla : MonoBehaviour
         Transform punto = puntosDePatrulla[puntoActual];
         tiempoYendoAlPunto = tiempoYendoAlPunto + Time.deltaTime;
 
-        // Si llego al punto (o tardo mucho porque algo lo trabo), pasa al siguiente
         Vector3 falta = punto.position - transform.position;
         falta.y = 0f;
         if (falta.magnitude < 0.5f || tiempoYendoAlPunto > 15f)
@@ -57,7 +55,7 @@ public class EnemigoPatrulla : MonoBehaviour
             puntoActual = puntoActual + 1;
             if (puntoActual >= puntosDePatrulla.Count)
             {
-                puntoActual = 0;   // despues del ultimo vuelve al primero
+                puntoActual = 0;
             }
             tiempoYendoAlPunto = 0f;
         }
@@ -69,7 +67,6 @@ public class EnemigoPatrulla : MonoBehaviour
     {
         GetComponent<ModeloEnemigo>().Pintar(colorAlerta);
 
-        // Se acerca, pero no demasiado
         if (Vector3.Distance(transform.position, jugador.position) > distanciaDeAtaque)
         {
             Caminar(jugador.position, velocidad);
@@ -79,7 +76,6 @@ public class EnemigoPatrulla : MonoBehaviour
             transform.LookAt(new Vector3(jugador.position.x, transform.position.y, jugador.position.z));
         }
 
-        // Dispara cada tanto
         tiempoParaDisparar = tiempoParaDisparar - Time.deltaTime;
         if (tiempoParaDisparar <= 0f)
         {
@@ -88,7 +84,6 @@ public class EnemigoPatrulla : MonoBehaviour
         }
     }
 
-    // Lo ve si esta cerca y no hay ninguna pared en el medio
     bool VeAlJugador()
     {
         if (jugador.GetComponent<VidaJugador>().EstaProtegido())
@@ -100,7 +95,6 @@ public class EnemigoPatrulla : MonoBehaviour
         {
             return false;
         }
-        // Tiro una linea invisible: si lo primero que toca es el jugador, lo ve
         RaycastHit golpe;
         Physics.Raycast(transform.position, haciaElJugador, out golpe, radioVision, ~0, QueryTriggerInteraction.Ignore);
         return golpe.collider != null && golpe.collider.CompareTag("Player");
@@ -112,10 +106,9 @@ public class EnemigoPatrulla : MonoBehaviour
         direccion.y = 0f;
         if (direccion.magnitude < 0.1f)
         {
-            return;   // ya llego
+            return;
         }
         transform.rotation = Quaternion.LookRotation(direccion);
-        // SimpleMove camina y ademas aplica la gravedad
         GetComponent<CharacterController>().SimpleMove(direccion.normalized * rapidez);
     }
 }

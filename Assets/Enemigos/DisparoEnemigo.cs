@@ -7,7 +7,6 @@ public class DisparoEnemigo : MonoBehaviour
     private float velocidad;
     private int danio;
 
-    // La llama el dron para disparar
     public static void Crear(Vector3 desde, Vector3 hacia, float velocidad, int danio)
     {
         GameObject bala = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -20,14 +19,13 @@ public class DisparoEnemigo : MonoBehaviour
         disparo.direccion = (hacia - desde).normalized;
         disparo.velocidad = velocidad;
         disparo.danio = danio;
-        Destroy(bala, 4f);   // a los 4 segundos desaparece igual
+        Destroy(bala, 4f);
     }
 
     void Update()
     {
         float paso = velocidad * Time.deltaTime;
 
-        // ¿Choca con algo en este paso?
         RaycastHit golpe;
         if (Physics.Raycast(transform.position, direccion, out golpe, paso, ~0, QueryTriggerInteraction.Ignore))
         {

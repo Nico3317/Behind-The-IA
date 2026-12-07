@@ -6,7 +6,7 @@ public class VidaJugador : MonoBehaviour
 {
     public int vida = 100;
 
-    private float tiempoSinDanio = 0f;   // mientras sea mayor a 0, no le pueden hacer nada
+    private float tiempoSinDanio = 0f;
     private Image barra;
     private Text texto;
 
@@ -22,25 +22,21 @@ public class VidaJugador : MonoBehaviour
     {
         tiempoSinDanio = tiempoSinDanio - Time.deltaTime;
 
-        // La barra se achica segun la vida
         barra.rectTransform.sizeDelta = new Vector2(4f * vida, 50f);
         barra.rectTransform.anchoredPosition = new Vector2(40f + 2f * vida, 65f);
         texto.text = "Vida " + vida;
     }
 
-    // true si en este momento no le pueden hacer daño
     public bool EstaProtegido()
     {
         return tiempoSinDanio > 0f || MenuMuerte.activo || PantallaFinal.juegoTerminado;
     }
 
-    // Lo protege 2 segundos (por ejemplo, al cargar una partida)
     public void Proteger()
     {
         tiempoSinDanio = 2f;
     }
 
-    // La llaman los disparos de los drones
     public void RecibirDanio(int cantidad)
     {
         if (EstaProtegido())
@@ -55,7 +51,6 @@ public class VidaJugador : MonoBehaviour
         }
     }
 
-    // La llaman los enemigos cuando lo tocan
     public void Morir()
     {
         if (EstaProtegido())

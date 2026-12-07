@@ -5,14 +5,13 @@ using UnityEngine.UI;
 public class PanelPartidas : MonoBehaviour
 {
     public bool guardar;
-    public GameObject panelAnterior;   // el panel que vuelve a aparecer al tocar "Volver"
+    public GameObject panelAnterior;
 
     private Text titulo;
     private Button boton1;
     private Button boton2;
     private Button boton3;
 
-    // Crea el panel (apagado) adentro de "padre"
     public static PanelPartidas Crear(Transform padre, bool guardar, GameObject panelAnterior)
     {
         GameObject objeto = CrearUI.Grupo("Panel Partidas", padre);
@@ -34,7 +33,6 @@ public class PanelPartidas : MonoBehaviour
         return panel;
     }
 
-    // Unity la llama cada vez que el panel aparece: actualizo los textos
     void OnEnable()
     {
         if (guardar)
@@ -56,7 +54,7 @@ public class PanelPartidas : MonoBehaviour
         if (datos == null)
         {
             CrearUI.CambiarTexto(boton, "PARTIDA " + ranura + " - vacía");
-            boton.interactable = guardar;   // una partida vacia no se puede cargar
+            boton.interactable = guardar;
         }
         else
         {
@@ -83,14 +81,12 @@ public class PanelPartidas : MonoBehaviour
         }
     }
 
-    // Muestra este panel y esconde el anterior
     public void Abrir()
     {
         panelAnterior.SetActive(false);
         gameObject.SetActive(true);
     }
 
-    // Esconde este panel y vuelve al anterior
     void Volver()
     {
         gameObject.SetActive(false);
